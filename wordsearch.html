@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>სიტყვების ძებნა</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; min-height: 100vh; }
+    .top { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    a.back { color: #38bdf8; text-decoration: none; }
+    .words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; max-width: 400px; }
+    .tag { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; }
+    .tag.found { background: #16a34a; border-color: #16a34a; text-decoration: line-through; }
+    #grid { display: grid; grid-template-columns: repeat(8, 40px); gap: 4px; margin-bottom: 16px; }
+    .cell {
+      width: 40px; height: 40px; background: #1e293b; border: 1px solid #334155; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; user-select: none;
+    }
+    .cell.selected { background: #38bdf8; color: #0f172a; }
+    .cell.found { background: #16a34a; color: #fff; }
+    button { padding: 10px 18px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="index.html" class="back">← მთავარი</a>
+    <strong>🔍 სიტყვების ძებნა</strong>
+  </div>
+  <div class="words" id="wordList"></div>
+  <div id="grid"></div>
+  <button onclick="checkSelection()">შემოწმება</button>
+  <p id="msg" style="margin-top:12px; color:#fde047;"></p>
+
+  <script>
+    const TARGETS = ["ხინკალი", "მწვადი", "ლობიო", "ღვინო"];
+    const LETTERS = "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ";
+    const size = 8;
+    let gridData = Array.from({ length: size }, () => Array(size).fill(""));
+    let selected = [];
+    let foundWords = new Set();
+
+    // მარტივი ჰორიზონტალური განთავსება სატესტოდ
+    TARGETS.forEach((word, i) => {
+      const row = i * 2;
+      const startCol = Math.floor(Math.random() * (size - word.length + 1));
+      for (let c = 0; c < word.length; c++) gridData[row][startCol + c] = word[c];
+    });
+
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (!gridData[r][c]) gridData[r][c] = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      }
+    }
+
+    const wordListEl = document.getElementById("wordList");
+    TARGETS.forEach(w => {
+      const span = document.createElement("span");
+      span.className = "tag";
+      span.id = "tag-" + w;
+      span.textContent = w;
+      wordListEl.appendChild(span);
+    });
+
+    const gridEl = document.getElementById("grid");
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const div = document.createElement("div");
+        div.className = "cell";
+        div.textContent = gridData[r][c];
+        div.onclick = () => {
+          if (div.classList.contains("found")) return;
+          div.classList.toggle("selected");
+          const idx = selected.indexOf(div);
+          if (idx > -1) selected.splice(idx, 1);
+          else selected.push(div);
+        };
+        gridEl.appendChild(div);
+      }
+    }
+
+    function checkSelection() {
+      const word = selected.map(el => el.textContent).join("");
+      if (TARGETS.includes(word) && !foundWords.has(word)) {
+        foundWords.add(word);
+        selected.forEach(el => { el.classList.remove("selected"); el.classList.add("found"); });
+        document.getElementById("tag-" + word).classList.add("found");
+        document.getElementById("msg").textContent = foundWords.size === TARGETS.length ? "ყველა სიტყვა იპოვე! 🎉" : `იპოვე: ${word}!`;
+      } else {
+        selected.forEach(el => el.classList.remove("selected"));
+        document.getElementById("msg").textContent = "ასეთი სიტყვა სიაში არ არის.";
+      }
+      selected = [];
+    }
+  </script>
+</body>
+</html>

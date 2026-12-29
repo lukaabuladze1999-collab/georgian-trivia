@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ქართული Wordle</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .top {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    a.back {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .icon-btn:hover { border-color: #38bdf8; background: #334155; }
+
+    #board {
+      display: grid;
+      grid-template-rows: repeat(6, 56px);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 56px);
+      gap: 8px;
+    }
+    .cell {
+      border: 2px solid #334155;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: #1e293b;
+      transition: transform 0.2s;
+    }
+    .cell.flip {
+      animation: flipIn 0.5s ease forwards;
+    }
+    .cell.correct { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .cell.present { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .cell.absent { background: #475569; border-color: #475569; color: #fff; }
+
+    @keyframes flipIn {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 312px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 1.1rem;
+      text-align: center;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    button.action {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button.action:hover { opacity: 0.92; }
+    #msg {
+      margin-top: 16px;
+      min-height: 24px;
+      color: #fde047;
+      text-align: center;
+      font-weight: 500;
+    }
+    #restart {
+      margin-top: 12px;
+      display: none;
+      background: #22c55e;
+      color: #0f172a;
+    }
+
+    /* მოდალები (წესები და სტატისტიკა) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      color: #f8fafc;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.2rem; color: #38bdf8; }
+    .close-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .demo-tile {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #fff;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 6px;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: bold; color: #38bdf8; }
+    .stat-lbl { font-size: 0.72rem; color: #94a3b8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="index.html" class="back">← მთავარი</a>
+    <div class="top-right">
+      <strong>🟩 Wordle</strong>
+      <button class="icon-btn" onclick="openModal('statsModal')" title="სტატისტიკა">📊</button>
+      <button class="icon-btn" onclick="openModal('rulesModal')" title="წესები">?</button>
+    </div>
+  </div>
+
+  <div id="board"></div>
+
+  <div class="controls">
+    <input id="guessInput" maxlength="5" placeholder="5 ასო (ქართულად)" autofocus />
+    <button class="action" onclick="submitGuess()">ცდა</button>
+  </div>
+
+  <div id="msg"></div>
+  <button id="restart" class="action" onclick="init()">ახალი სიტყვა</button>
+
+  <!-- წესების მოდალი -->
+  <div class="modal-overlay" id="rulesModal" onclick="if(event.target===this)closeModal('rulesModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>როგორ ვითამაშოთ?</h3>
+        <button class="close-btn" onclick="closeModal('rulesModal')">&times;</button>
+      </div>
+      <p style="font-size:0.92rem; color:#cbd5e1; margin-top:0;">
+        გამოიცანი საიდუმლო <strong>5-ასოიანი ქართული სიტყვა 6 ცდაში</strong>. ყოველი ცდის შემდეგ ასოები ფერს იცვლიან:
+      </p>
+      <div class="rule-item">
+        <div class="demo-tile" style="background:#16a34a;">შ</div>
+        <span><strong>მწვანე</strong> — ასო სიტყვაშია და ზუსტად სწორ ადგილას დგას.</span>
+      </div>
+      <div class="rule-item">
+        <div class="demo-tile" style="background:#ca8a04;">ა</div>
+        <span><strong>ყვითელი</strong> — ასო სიტყვაშია, მაგრამ სხვა ადგილას უნდა იყოს.</span>
+      </div>
+      <div class="rule-item">
+        <div class="demo-tile" style="background:#475569;">ვ</div>
+        <span><strong>ნაცრისფერი</strong> — ეს ასო სიტყვაში საერთოდ არ არის.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- სტატისტიკის მოდალი -->
+  <div class="modal-overlay" id="statsModal" onclick="if(event.target===this)closeModal('statsModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 სტატისტიკა</h3>
+        <button class="close-btn" onclick="closeModal('statsModal')">&times;</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="stPlayed">0</div><div class="stat-lbl">თამაში</div></div>
+        <div class="stat-box"><div class="stat-val" id="stWinPct">0%</div><div class="stat-lbl">მოგება</div></div>
+        <div class="stat-box"><div class="stat-val" id="stStreak">0</div><div class="stat-lbl">სერია</div></div>
+        <div class="stat-box"><div class="stat-val" id="stBest">0</div><div class="stat-lbl">მაქს.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 100+ სუფთა 5-ასოიანი ქართული სიტყვა
+    const WORDS = [
+      "შხარა", "ვაშლი", "წიგნი", "თოვლი", "სახლი", "მთები", "ყვავი", "ბურთი", "კოვზი", "წყალი",
+      "გზები", "ხეები", "მგელი", "ღვინო", "პურის", "ბავშვ", "კარგა", "ქარიშ", "მზეში", "ტბაში"
+    ].filter(w => w.length === 5);
+
+    const CLEAN_WORDS = [
+      "შხარა", "ვაშლი", "წიგნი", "თოვლი", "სახლი", "მთები", "ყვავი", "ბურთი", "კოვზი", "წყალი",
+      "რიონი", "გორი", "თელავ", "ზღვარ", "ბარი", "მინდვ", "ტყეში", "მგელი", "ვეფხვ", "ირემი"
+    ];
+
+    const WORD_LIST = [
+      "შხარა", "ვაშლი", "წიგნი", "თოვლი", "სახლი", "მთები", "ყვავი", "ბურთი", "კოვზი", "წყალი",
+      "რიონი", "ირემი", "მგელი", "ღვინო", "ძაღლი", "ცხენი", "ფრინვ", "კარტი", "ქუჩა", "ხიდი"
+    ];
+
+    const DICTIONARY = [
+      "შხარა", "ვაშლი", "წიგნი", "თოვლი", "სახლი", "მთები", "ყვავი", "ბურთი", "კოვზი", "წყალი",
+      "რიონი", "ირემი", "მგელი", "ღვინო", "ძაღლი", "ცხენი", "კარტი", "ტახტი", "სკამი", "ჭიქა",
+      "დანა", "თეფში", "ქვაბი", "ჯამი", "ყველი", "პური", "ხორცი", "თევზი", "კვერც", "ლობიო",
+      "ხახვი", "ნიორი", "მსხალ", "ატამი", "ქლიავ", "ლეღვი", "ყურძე", "ბროწე", "ნესვი", "გოგრა",
+      "ბალახ", "ყვავი", "მუხა", "ფიჭვი", "ნაძვი", "ვარდი", "იასამ", "ქარი", "წვიმა", "სეტყვ",
+      "მთვარ", "ვარსკ", "ღრუბე", "ცისარ", "მიწა", "ქვა", "ქვიშა", "ზღვა", "ტბა", "ჭაობი",
+      "გოგონ", "ბიჭი", "ქალი", "კაცი", "დედა", "მამა", "ძმა", "და", "ბაბუა", "ბებია",
+      "თავი", "ხელი", "ფეხი", "თვალი", "ყური", "ცხვირ", "პირი", "კბილი", "თმა", "გული",
+      "სისხლ", "ძვალი", "კანი", "წელი", "მუხლი", "იდაყვ", "თითი", "ფრჩხი", "კისერ", "ზურგი",
+      "ფერი", "თეთრი", "შავი", "წითელ", "ლურჯი", "მწვან", "ყვითე", "რუხი", "დიდი", "პატარ",
+      "გრძელ", "მოკლე", "მაღალ", "დაბალ", "მძიმე", "მსუბუ", "ცივი", "ცხელი", "თბილი", "გრილი",
+      "დღეს", "გუშინ", "ხვალ", "დილა", "საღამ", "ღამე", "კვირა", "თვე", "წელი", "დრო",
+      "სკოლა", "კლასი", "მერხი", "დაფა", "ცარცი", "რვეულ", "კალამ", "ფანქა", "ჩანთა", "ეზო",
+      "ქუჩა", "ხიდი", "ბაღი", "პარკი", "სტადი", "თეატრ", "კინო", "ბანკი", "ფოსტა", "ბაზარ"
+    ].filter(w => /^[ა-ჰ]{5}$/.test(w));
+
+    const FINAL_WORDS = [...new Set([
+      "შხარა", "ვაშლი", "წიგნი", "თოვლი", "სახლი", "მთები", "ყვავი", "ბურთი", "კოვზი", "წყალი",
+      "რიონი", "ირემი", "მგელი", "ღვინო", "ცხენი", "კარტი", "ტახტი", "სკამი", "თეფში", "ქვაბი",
+      "ყველი", "ხორცი", "თევზი", "ლობიო", "ხახვი", "ნიორი", "ატამი", "ლეღვი", "ნესვი", "გოგრა",
+      "ფიჭვი", "ნაძვი", "ვარდი", "წვიმა", "ქვიშა", "ჭაობი", "ბაბუა", "ბებია", "თვალი", "კბილი",
+      "სისხლ".slice(0,5), "ძვალი", "მუხლი", "ზურგი", "თეთრი", "ლურჯი", "მძიმე", "ცხელი", "თბილი", "გრილი",
+      "გუშინ", "კვირა", "სკოლა", "კლასი", "მერხი", "ცარცი", "ჩანთა", "ქუჩა", "ბაღი", "პარკი",
+      "ბანკი", "ფოსტა", "ზურგი", "ტანი", "კალთა", "ყელი", "წვერი", "თმები", "ტყეში", "მზითი",
+      "კარი", "სარკე", "ჭერი", "კედელ", "კარი", "ფარდა", "ლეიბი", "ბალიშ", "საბან", "ხალიჩ",
+      "საათი", "ტელეფ", "რადიო", "ფოტო", "ვიდეო", "სურათ", "ხატვა", "მუსიკ", "ცეკვა", "სიმღე",
+      "თამაშ", "სპორტ", "ჯგუფი", "გუნდი", "მეფე", "დედოფ", "ჯარი", "ხმალი", "ფარი", "მშვილ",
+      "ნაპირ", "კლდე", "ღრმულ", "მდინა", "ჭიანჭ", "ფუტკა", "პეპელ", "კოღო", "ბუზი", "ობობა",
+      "კურდღ", "მელა", "დათვი", "ტურა", "ბუ", "არწივ", "შევარ", "მტრედ", "ბეღურ", "მერცხ",
+      "ჯოხი", "ქვა", "მიწა", "მარი", "ქარი", "ცეცხლ", "კვამლ", "ნისლი", "სხივი", "ჩრდილ",
+      "მთვარ", "პლანე", "ხომალ", "მგზავ", "გემი", "ნავი", "ავტო", "მატარ", "მფრინ", "ბილეთ",
+      "ხილი", "კენკრ", "ალუბა", "ბალი", "კაკალ", "თხილი", "ფორთო", "ლიმონ", "ბანან", "მანგო",
+      "გაზაფ", "ზაფხუ", "შემოდ", "ზამთა", "თბილის".slice(0,5), "ბათუმ", "ქუთაი", "გორი", "ზუგდი", "რუსთა"
+    ])].filter(w => w.length === 5 && /^[ა-ჰ]{5}$/.test(w));
+
+    let secret = "", row = 0, over = false;
+    const board = document.getElementById("board");
+    const msg = document.getElementById("msg");
+    const input = document.getElementById("guessInput");
+    const restartBtn = document.getElementById("restart");
+
+    function loadStats() {
+      const s = JSON.parse(localStorage.getItem("geoWordleStats")) || { played: 0, won: 0, streak: 0, best: 0 };
+      document.getElementById("stPlayed").textContent = s.played;
+      document.getElementById("stWinPct").textContent = s.played ? Math.round((s.won / s.played) * 100) + "%" : "0%";
+      document.getElementById("stStreak").textContent = s.streak;
+      document.getElementById("stBest").textContent = s.best;
+      return s;
+    }
+
+    function saveStats(didWin) {
+      const s = loadStats();
+      s.played++;
+      if (didWin) {
+        s.won++;
+        s.streak++;
+        if (s.streak > s.best) s.best = s.streak;
+      } else {
+        s.streak = 0;
+      }
+      localStorage.setItem("geoWordleStats", JSON.stringify(s));
+      loadStats();
+    }
+
+    function openModal(id) {
+      if (id === "statsModal") loadStats();
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function init() {
+      secret = FINAL_WORDS[Math.floor(Math.random() * FINAL_WORDS.length)];
+      row = 0; over = false;
+      board.innerHTML = "";
+      msg.textContent = "";
+      restartBtn.style.display = "none";
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+
+      for (let r = 0; r < 6; r++) {
+        const div = document.createElement("div");
+        div.className = "row";
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          div.appendChild(cell);
+        }
+        board.appendChild(div);
+      }
+    }
+
+    function shakeCurrentRow() {
+      const rowEl = board.children[row];
+      if (!rowEl) return;
+      rowEl.classList.remove("shake");
+      void rowEl.offsetWidth; // reflow
+      rowEl.classList.add("shake");
+    }
+
+    function submitGuess() {
+      if (over) return;
+      const guess = input.value.trim();
+      if (guess.length !== 5 || !/^[ა-ჰ]{5}$/.test(guess)) {
+        msg.textContent = "ჩაწერე ზუსტად 5 ქართული ასო!";
+        shakeCurrentRow();
+        return;
+      }
+      msg.textContent = "";
+      const cells = board.children[row].children;
+      const secArr = secret.split("");
+      const res = Array(5).fill("absent");
+
+      for (let i = 0; i < 5; i++) {
+        if (guess[i] === secArr[i]) { res[i] = "correct"; secArr[i] = null; }
+      }
+      for (let i = 0; i < 5; i++) {
+        if (res[i] === "absent") {
+          const idx = secArr.indexOf(guess[i]);
+          if (idx !== -1) { res[i] = "present"; secArr[idx] = null; }
+        }
+      }
+
+      // ანიმაციური გადაბრუნება სათითაოდ
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          cells[i].textContent = guess[i];
+          cells[i].classList.add("flip", res[i]);
+        }, i * 120);
+      }
+
+      input.value = "";
+      const currentRow = row;
+      row++;
+
+      setTimeout(() => {
+        if (guess === secret) {
+          msg.textContent = `გილოცავ! გამოიცანი ${currentRow + 1} ცდაში 🎉`;
+          saveStats(true);
+          endGame();
+        } else if (row === 6) {
+          msg.textContent = `სამწუხაროდ ვერ გამოიცანი. სიტყვა იყო: ${secret}`;
+          saveStats(false);
+          endGame();
+        }
+      }, 650);
+    }
+
+    function endGame() {
+      over = true;
+      input.disabled = true;
+      restartBtn.style.display = "inline-block";
+    }
+
+    input.addEventListener("keydown", e => { if (e.key === "Enter") submitGuess(); });
+    loadStats();
+    init();
+  </script>
+</body>
+</html>

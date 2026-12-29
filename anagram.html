@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ანაგრამა</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; min-height: 100vh; }
+    .top { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    a.back { color: #38bdf8; text-decoration: none; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; width: 100%; max-width: 400px; text-align: center; }
+    .stats { display: flex; justify-content: space-between; margin-bottom: 16px; color: #94a3b8; font-weight: bold; }
+    .scrambled { font-size: 2rem; letter-spacing: 8px; color: #38bdf8; margin: 20px 0; font-weight: bold; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.1rem; text-align: center; margin-bottom: 12px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    #msg { margin-top: 14px; min-height: 22px; color: #fde047; }
+    #restart { margin-top: 10px; background: #22c55e; display: none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="index.html" class="back">← მთავარი</a>
+    <strong>⏱️ ანაგრამა</strong>
+  </div>
+  <div class="card">
+    <div class="stats">
+      <span>დრო: <span id="time">30</span>წ</span>
+      <span>ქულა: <span id="score">0</span></span>
+    </div>
+    <div class="scrambled" id="word">---</div>
+    <input id="answer" placeholder="ჩაწერე სწორი სიტყვა" autofocus />
+    <button onclick="check()">შემოწმება</button>
+    <div id="msg"></div>
+    <button id="restart" onclick="startGame()">ახლიდან დაწყება</button>
+  </div>
+
+  <script>
+    const WORDS = ["შხარა", "თბილისი", "ბათუმი", "ქუთაისი", "რიონი", "ალაზანი", "ხინკალი", "ხაჭაპური", "მწვადი", "ტვინი", "ღამურა", "ვატიკანი"];
+    let current = "", score = 0, timeLeft = 30, timer = null, active = true;
+
+    function shuffle(str) {
+      let arr = str.split("");
+      do {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      } while (arr.join("") === str);
+      return arr.join(" ");
+    }
+
+    function nextWord() {
+      current = WORDS[Math.floor(Math.random() * WORDS.length)];
+      document.getElementById("word").textContent = shuffle(current);
+      document.getElementById("answer").value = "";
+    }
+
+    function startGame() {
+      score = 0; timeLeft = 30; active = true;
+      document.getElementById("score").textContent = score;
+      document.getElementById("time").textContent = timeLeft;
+      document.getElementById("msg").textContent = "";
+      document.getElementById("restart").style.display = "none";
+      document.getElementById("answer").disabled = false;
+      nextWord();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          active = false;
+          document.getElementById("answer").disabled = true;
+          document.getElementById("msg").textContent = `დრო ამოიწურა! სწორი იყო: ${current}`;
+          document.getElementById("restart").style.display = "block";
+        }
+      }, 1000);
+    }
+
+    function check() {
+      if (!active) return;
+      const val = document.getElementById("answer").value.trim();
+      if (val === current) {
+        score++;
+        timeLeft += 5;
+        document.getElementById("score").textContent = score;
+        document.getElementById("msg").textContent = "სწორია! +5 წამი ✅";
+        nextWord();
+      } else {
+        document.getElementById("msg").textContent = "სცადე კიდევ ერთხელ ❌";
+      }
+    }
+
+    document.getElementById("answer").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    startGame();
+  </script>
+</body>
+</html>
