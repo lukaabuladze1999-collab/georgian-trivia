@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>კონტექსტო ქართულად (Minecraft Edition)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+    <style>
+
+
+/* ===== 2. უკან დასაბრუნებელი ღილაკი ===== */
+.back-home-btn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  color: #e2e8f0 !important;
+  text-decoration: none !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: rgba(22, 27, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 14px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  z-index: 99999;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.back-home-btn:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.5);
+  transform: translateY(-1px);
+}
+
+/* ===== 3. მთავარი ბარათი / კონტეინერი (Glassmorphism) ===== */
+.game-container, .container, .card, main {
+  background: rgba(22, 27, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(12px) !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  padding: 28px 24px !important;
+  margin: 40px auto !important;
+  text-align: center !important;
+}
+
+h1, .game-title, .title {
+  margin: 0 0 8px !important;
+  font-size: 32px !important;
+  text-align: center !important;
+  color: #ffffff !important;
+}
+
+.question-box, #questionBox, #question {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  color: #f8fafc !important;
+  padding: 20px !important;
+  margin: 16px 0 !important;
+  font-size: 18px !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+}
+
+/* ===== 4. ჩასაწერი ველები და ღილაკები ===== */
+input[type="text"], #answerInput, #playerNameInput {
+  background: rgba(15, 20, 35, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  width: 100% !important;
+  max-width: 340px !important;
+  padding: 12px 16px !important;
+  font-size: 16px !important;
+  margin-bottom: 10px !important;
+  outline: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+input[type="text"]:focus, #answerInput:focus, #playerNameInput:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+}
+
+button {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 12px !important;
+  padding: 10px 18px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  margin: 4px !important;
+  transition: transform 0.15s ease, filter 0.15s ease !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
+}
+button:hover {
+  filter: brightness(1.1) !important;
+  transform: translateY(-1px) !important;
+}
+button:active {
+  transform: translateY(0) !important;
+}
+
+#hintBtn, .hint-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: none !important;
+}
+
+#nextBtn, .next-btn {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  color: #a7f3d0 !important;
+  box-shadow: none !important;
+}
+
+/* ===== 5. ტაიმერი და Streak ===== */
+.timer-box {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: 15px;
+  margin-left: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  transition: all 0.3s ease;
+}
+.timer-danger {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fca5a5;
+  animation: pulseTimer 0.6s infinite alternate;
+}
+@keyframes pulseTimer {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.streak-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f97316, #ec4899);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  margin-left: 8px;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
+  animation: pulseStreak 0.8s infinite alternate;
+}
+@keyframes pulseStreak {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+/* ===== 6. თანამედროვე შეტყობინება (Toast) ===== */
+.toast {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  padding: 12px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  z-index: 10000;
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+  pointer-events: none;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ===== 7. თანამედროვე კარიბჭე (Splash Screen) ===== */
+#gateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.gate-door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(180deg, #0f1423 0%, #161b2a 50%, #090d16 100%);
+  border: none;
+  box-shadow: inset 0 0 80px rgba(99, 102, 241, 0.12);
+  transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.gate-left {
+  left: 0;
+  border-right: 1px solid rgba(99, 102, 241, 0.25);
+}
+.gate-right {
+  right: 0;
+  border-left: 1px solid rgba(99, 102, 241, 0.25);
+}
+#gateOverlay.open .gate-left { transform: translateX(-100%); }
+#gateOverlay.open .gate-right { transform: translateX(100%); }
+#gateOverlay.open .gate-box {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+#gateOverlay.hidden { display: none; }
+
+.gate-box {
+  position: relative;
+  z-index: 10;
+  background: rgba(22, 27, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 32px 24px;
+  max-width: 360px;
+  width: 90%;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(99, 102, 241, 0.15);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* ===== ტელეფონის ეკრანზე მორგება (Mobile Responsive) ===== */
+@media (max-width: 600px) {
+  body {
+    padding: 12px !important;
+    justify-content: flex-start !important;
+    padding-top: 64px !important; /* „← მთავარი“ ღილაკს რომ არ მიედოს */
+  }
+
+  .container {
+    padding: 20px 16px !important;
+    gap: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  .container h1 {
+    font-size: 24px !important;
+  }
+
+  /* iPhone-ზე ავტომატური ზუმი რომ არ გააკეთოს, font-size >= 16px */
+  #word-input {
+    font-size: 16px !important;
+    padding: 10px 4px !important;
+  }
+
+  .btn-guess {
+    padding: 10px 14px !important;
+    font-size: 14px !important;
+  }
+
+  .btn-small {
+    padding: 10px 8px !important;
+    font-size: 14px !important;
+  }
+
+  .stat-card {
+    padding: 10px !important;
+  }
+
+  .stat-card strong {
+    font-size: 20px !important;
+  }
+
+  /* ნაცადი პასუხების ბარათები */
+  #guesses-list > div,
+  #guesses-list > span,
+  .guess-item {
+    padding: 9px 12px !important;
+    font-size: 14px !important;
+  }
+}
+
+/* ===== 2. ჩასაწერი ველი და „შემოწმება“ ღილაკი ერთ ხაზზე სუფთად ===== */
+.input-row, .answer-row, .form-row {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#answerInput {
+  margin-bottom: 0 !important;
+}
+
+/* ===== 3. სტატუსი და ცდები/ქულა ===== */
+.stats, .score-info, #stats {
+  margin: 14px 0 6px !important;
+  font-size: 15px !important;
+  color: #cbd5e1 !important;
+}
+
+/* ===== 4. არასწორი/სწორი პასუხის შეტყობინების ჩარჩო ===== */
+#message, #feedback, .message, .feedback {
+  margin-top: 14px !important;
+  padding: 10px 16px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  display: inline-block !important;
+  max-width: 100% !important;
+}
+
+/* ===== 5. ნაცადი პასუხების სია (მაგ: „სადრ3492“) ლამაზი ჩარჩოთი ===== */
+#history, #attempts, .history, .attempts-list, #historyList {
+  margin-top: 10px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+#history > div, #attempts > div, .history-item, .attempt-item, #history li, #historyList li {
+  background: rgba(15, 20, 35, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  font-size: 14px !important;
+  color: #e2e8f0 !important;
+  list-style: none !important;
+}
+
+/* ===== ღამის ცა, მთვარე და მთები ===== */
+body {
+  background: linear-gradient(180deg, #0d0f24 0%, #151433 60%, #1d1a3f 100%) !important;
+  color: #f8fafc !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.night-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.moon {
+  position: absolute;
+  top: 70px;
+  right: 12%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  box-shadow: -18px 8px 0 0 #94a3b8;
+  opacity: 0.65;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 30% 10%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(2px 2px at 55% 18%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255,255,255,0.45), transparent),
+    radial-gradient(2px 2px at 88% 35%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 10% 45%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(2px 2px at 22% 60%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 92% 65%, rgba(255,255,255,0.4), transparent);
+}
+
+.mountains {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 240px;
+}
+
+.mountains svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ===== მთავარი ბარათი (Card) ===== */
+.game-container, .container, .card, main {
+  position: relative;
+  z-index: 2;
+  background: rgba(20, 23, 38, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(14px) !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  padding: 26px 24px !important;
+  margin: 40px auto !important;
+  text-align: left !important;
+}
+
+/* ===== ზედა სათაური და სირთულის ბეიჯი ===== */
+.top-header, header, .header-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 10px !important;
+}
+
+h1, .game-title, .title {
+  margin: 0 !important;
+  font-size: 28px !important;
+  color: #ffffff !important;
+  text-align: left !important;
+}
+
+/* სირთულის ბეიჯი („რთული“, „საშუალო“, „მარტივი“) */
+.difficulty, #difficulty, .badge-difficulty {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ===== პროგრესის ხაზი ===== */
+.progress-bar-wrap {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 18px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #6366f1);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* ===== ტაიმერი და გულები ===== */
+.status-row, .stats-row, .info-bar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 12px 0 16px !important;
+  width: 100% !important;
+}
+
+.timer-box {
+  margin-left: 0 !important;
+  padding: 6px 16px !important;
+  border-radius: 12px !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  color: #ecfdf5 !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+}
+
+/* ===== კითხვის ბარათი ===== */
+.question-box, #questionBox, #question {
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.45), rgba(30, 35, 64, 0.7)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.35) !important;
+  border-radius: 16px !important;
+  padding: 24px 20px !important;
+  margin: 14px 0 18px !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: #f8fafc !important;
+  text-align: center !important;
+}
+
+/* ===== ჩასაწერი ველი და შიგნით „შემოწმება“ ღილაკი ===== */
+.input-group, .input-row, .answer-row {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  background: rgba(15, 18, 30, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 14px !important;
+  padding: 5px 5px 5px 14px !important;
+  margin-bottom: 12px !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-group:focus-within, .input-row:focus-within, .answer-row:focus-within {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+}
+
+.input-group input, .input-row input, .answer-row input, #answerInput {
+  flex: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  padding: 8px 6px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.check-btn, #checkBtn {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 18px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ===== „მინიშნება“ და „შემდეგი“ ორ თანაბარ სვეტად ===== */
+.bottom-buttons, .hint-next-row, .actions-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 0 14px !important;
+}
+
+#hintBtn, .hint-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+  border-radius: 12px !important;
+  padding: 11px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+#nextBtn, .next-btn {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  color: #ecfdf5 !important;
+  border-radius: 12px !important;
+  padding: 11px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ===== „ცდები“ და „ქულა“ ორ ცალკე ბარათად ===== */
+.stats-cards {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+.stat-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+  text-align: center !important;
+}
+.stat-card span {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+.stat-card strong {
+  font-size: 22px;
+  color: #ffffff;
+}
+/* ===== ყველაფერი ვერტიკალურად, სუფთად ერთი მეორეს ქვემოთ ===== */
+.game-container, .container, .card, main {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  padding: 28px 24px !important;
+  box-sizing: border-box !important;
+}
+
+.question-box, #questionBox, #question {
+  width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.input-row, .answer-row, .input-group, .form-row {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+#answerInput {
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+
+.stats, #stats, .score-info {
+  text-align: center !important;
+  width: 100% !important;
+}
+
+
+/* ===== 1. მთავარი მუქი ფონი და ცენტრირება ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: radial-gradient(circle at top center, #1e1b4b 0%, #0f1423 55%, #090d16 100%) !important;
+  color: #f8fafc !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ===== ზუსტად შენს კლასებზე მორგებული განლაგება ===== */
+.container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  padding: 26px 24px !important;
+  box-sizing: border-box !important;
+}
+
+.container header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+  margin-bottom: 4px !important;
+}
+
+/* კითხვის ბლოკი */
+.question-box {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ჩასაწერი ველი და „შემოწმება“ ღილაკი ერთ ხაზზე */
+.controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  background: rgba(15, 18, 30, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 14px !important;
+  padding: 5px 5px 5px 14px !important;
+  box-sizing: border-box !important;
+}
+
+#word-input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  padding: 8px 4px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.btn-guess {
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 18px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ქულა/ცდები და ქვედა 2 ღილაკი (მინიშნება / შემდეგი) */
+.actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.actions > div {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.btn-small {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 11px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+.btn-small:last-child {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #ecfdf5 !important;
+}
+
+/* არასწორი პასუხის შეტყობინება და ნაცადი სიტყვები */
+#message {
+  text-align: center !important;
+  font-size: 14px !important;
+}
+
+#guesses-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+/* ===== ნაცადი პასუხების სია (#guesses-list) ლამაზ ბარათებად ===== */
+#guesses-list, .list {
+  display: flex !important;
+  flex-direction: column !important; /* თითო პასუხი ცალკე სუფთა ხაზზე (ან შეგიძლია row დატოვო) */
+  gap: 8px !important;
+  width: 100% !important;
+  margin-top: 10px !important;
+  padding: 0 !important;
+}
+
+/* თითოეული ჩაწერილი პასუხის ჩარჩო */
+#guesses-list > div,
+#guesses-list > span,
+#guesses-list > li,
+.list > div,
+.guess-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  padding: 10px 16px !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: #e2e8f0 !important;
+  box-sizing: border-box !important;
+  transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+#guesses-list > div:hover,
+#guesses-list > span:hover,
+.guess-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* თუ რანგის ციფრი ცალკე <span>-შია, ლამაზ ბეიჯად იქცევა */
+#guesses-list span:last-child,
+.guess-item span:last-child {
+  font-weight: 700 !important;
+  color: #93c5fd !important;
+}
+/* ===== სირთულის ბეიჯი ფერების მიხედვით ===== */
+.difficulty-badge, #diff-badge {
+  display: inline-block !important;
+  padding: 5px 16px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px !important;
+  margin: 4px 0 !important;
+}
+
+/* მარტივი — მწვანე */
+.diff-easy {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  color: #6ee7b7 !important;
+}
+
+/* საშუალო — ყვითელი/ნარინჯისფერი */
+.diff-medium {
+  background: rgba(245, 158, 11, 0.15) !important;
+  border: 1px solid rgba(245, 158, 11, 0.45) !important;
+  color: #fcd34d !important;
+}
+
+/* რთული — წითელი */
+.diff-hard {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+
+    </style>
+</head>
+<body>
+
+<!-- ღამის ცისა და მთების ფონი -->
+<div class="night-bg">
+  <div class="moon"></div>
+  <div class="stars"></div>
+  <div class="mountains">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#1a1736" d="M0,260 L180,140 L340,230 L520,170 L740,270 L960,180 L1180,250 L1320,130 L1440,220 L1440,320 L0,320 Z"/>
+      <path fill="#121028" d="M0,290 L220,200 L420,280 L680,210 L880,295 L1120,205 L1290,265 L1440,190 L1440,320 L0,320 Z"/>
+      <path fill="#0b0c18" d="M0,305 L300,245 L580,310 L820,255 L1080,315 L1440,250 L1440,320 L0,320 Z"/>
+    </svg>
+  </div>
+</div>
+
+    <a href="index.html" class="back-home-btn">← მთავარი</a>
+    <div id="endGateOverlay" style="display: none; position: fixed; inset: 0; z-index: 9999; justify-content: center; align-items: center;">
+    <div class="gate-door gate-left"></div>
+    <div class="gate-door gate-right"></div>
+
+    <div class="gate-box">
+        <h2 id="endTitle">🚪 თამაში დასრულდა!</h2>
+        <p id="endSub" style="color: #eee; margin: 10px 0 20px; font-size: 1.1rem;"></p>
+        <button onclick="restartGameWithDoors()">🔄 თამაშის ხელახლა დაწყება</button>
+    </div>
+</div>
+
+    <div id="gateOverlay">
+        <div class="gate-door gate-left"></div>
+        <div class="gate-door gate-right"></div>
+
+        <div class="gate-box">
+            <h2>🚪 კარიბჭე გაიღება თქვენი სახელის არჩევის შემდგომ! </h2>
+            <input type="text" id="playerNameInput" placeholder="ჩაწერე შენი სახელი..." maxlength="20">
+            <button onclick="openGate()">კარიბჭის გაღება</button>
+            <div id="gateMsg"></div>
+        </div>
+    </div>
+    <div class="torch left"></div>
+    <div class="torch right"></div>
+
+    <div class="container">
+            <header>
+    <header>
+        <h1>⛏️ ვიქტორინა</h1>
+        <p class="sub" id="game-info">რაუნდი 1 / 30</p>
+        <div id="diff-badge" class="difficulty-badge diff-easy">მარტივი</div>
+        <span id="timer" class="timer-box">⏱️ 0:40</span>
+        <span id="streak-badge" class="streak-badge" style="display:none;">🔥 x1</span>
+        <span id="lives-box" style="margin-left: 10px; font-size: 18px;">❤️❤️❤️</span>
+    </header>
+
+        <div class="question-box">
+            <div class="question-label">📜 კითხვა:</div>
+            <div id="question-text">იტვირთება...</div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="word-input" placeholder="წერე ქართულად..." autocomplete="off">
+            <button class="btn-guess" onclick="submitWord()">შემოწმება</button>
+        </div>
+
+        <div class="actions">
+            <div class="btn-row">
+    <button class="btn-small" onclick="giveHint()">💡 მინიშნება</button>
+    <button class="btn-small" onclick="nextGame()">🔄 შემდეგი</button>
+  </div>
+
+  <!-- ცდები და ქულა ორ ცალკე ბარათად (ქვემოთ) -->
+  <div class="stats-cards">
+    <div class="stat-card">
+      <span>ცდები</span>
+      <strong id="tries">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>ქულა</span>
+      <strong id="score">0</strong>
+    </div>
+  </div>
+        </div>
+
+        <div id="message"></div>
+        <div class="list" id="guesses-list"></div>
+    </div>
+
+    <script>
+        // ===== ვიქტორინის სპეციალური ხმები (ტრივია შოუს სტილი, მიბმულია 'game_sound'-თან) =====
+let quizAudioCtx = null;
+function getQuizAudioCtx() {
+  if (!quizAudioCtx) quizAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (quizAudioCtx.state === "suspended") quizAudioCtx.resume();
+  return quizAudioCtx;
+}
+
+function quizTone(freqStart, freqEnd, duration, type = "sine", vol = 0.08, delay = 0) {
+  if (localStorage.getItem("game_sound") === "off") return;
+  const ctx = getQuizAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const t = ctx.currentTime + delay;
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, t);
+  if (freqEnd !== freqStart) {
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
+  }
+
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duration);
+}
+
+const quizSfx = {
+  // სწორი პასუხი — სატელევიზიო ვიქტორინის აღმავალი აკორდი
+  correct: () => {
+    quizTone(587.33, 587.33, 0.14, "triangle", 0.1, 0);     // D5
+    quizTone(880, 880, 0.22, "triangle", 0.11, 0.09);       // A5
+    quizTone(1174.66, 1174.66, 0.4, "sine", 0.09, 0.18);    // D6
+  },
+  // არასწორი პასუხი — რბილი ბაზერი
+  wrong: () => {
+    quizTone(200, 140, 0.25, "sawtooth", 0.05, 0);
+    quizTone(195, 130, 0.28, "triangle", 0.06, 0);
+  },
+  // მინიშნება — მსუბუქი „ბრჭყვიალა“ წკრიალი
+  hint: () => {
+    quizTone(987.77, 1318.5, 0.18, "sine", 0.07, 0);
+    quizTone(1567.98, 1567.98, 0.25, "sine", 0.06, 0.1);
+  },
+  // შემდეგი კითხვა — სუფთა „სვუშ“ გადართვა
+  next: () => {
+    quizTone(320, 620, 0.1, "sine", 0.05, 0);
+  },
+  // თამაშის დასრულება / გამარჯვება
+  finish: () => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      quizTone(f, f, 0.28, "triangle", 0.08, i * 0.09);
+    });
+  }
+};
+
+    
+
+   function showEndDoors() {
+    stopTimer();
+    const overlay = document.getElementById('endGateOverlay');
+    if (!overlay) return;
+
+    const titleEl = document.getElementById('endTitle');
+    const subEl = document.getElementById('endSub');
+
+    if (lives <= 0) {
+        // წაგების შემთხვევა
+        titleEl.innerText = '😢 სამწუხაროდ, თქვენ წააგეთ!';
+        titleEl.style.color = '#ff6b6b';
+        subEl.innerText = `სიცოცხლეები ამოიწურა. თქვენი საბოლოო ქულაა: ${score}`;
+    } else {
+        // მოგების შემთხვევა
+        titleEl.innerText = '🏆 გილოცავთ, თქვენ მოიგეთ!';
+        titleEl.style.color = '#51cf66';
+        subEl.innerText = `ყველა რაუნდი წარმატებით გაიარეთ! დააგროვეთ: ${score} ქულა`;
+    }
+
+    overlay.style.display = 'flex';
+}
+
+function restartGameWithDoors() {
+    const overlay = document.getElementById('endGateOverlay');
+    
+    // თამაშის თავიდან დაწყება
+    lives = 3;
+    score = 0;
+    streak = 0;
+    scoreEl.innerText = '0';
+    updateLivesUI();
+    updateStreakUI();
+    games = buildGameOrder();
+    currentGame = 0;
+    loadRound();
+
+    // კარების დამალვა / გაღება
+    if (overlay) {
+        overlay.style.display = 'none';
+    }
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+}
+
+function updateTimerUI() {
+    if (!timerEl) return;
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    timerEl.innerText = `⏱️ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+    if (timeLeft <= 5) {
+        timerEl.classList.add('timer-danger');
+    } else {
+        timerEl.classList.remove('timer-danger');
+    }
+}
+
+        const gateOverlay = document.getElementById('gateOverlay');
+        const playerNameInput = document.getElementById('playerNameInput');
+        const gateMsg = document.getElementById('gateMsg');
+
+        // თუ ამ სესიაში სახელი უკვე ჩაწერილია, კარიბჭეს აღარ ვაჩვენებთ
+        const savedName = sessionStorage.getItem('playerName');
+        if (savedName) {
+            gateOverlay.classList.add('hidden');
+        }
+
+        function openGate() {
+            setTimeout(() => {
+        gateOverlay.classList.add('hidden');
+        startTimer(); // <--- აი აქ
+    }, 1250);
+            const name = playerNameInput.value.trim();
+            if (name.length < 2) {
+                gateMsg.innerText = '⚠️ გთხოვ, ჩაწერე მინიმუმ 2 ასო!';
+                return;
+            }
+            sessionStorage.setItem('playerName', name);
+            gateMsg.innerText = '';
+            gateOverlay.classList.add('open');
+
+            // ანიმაციის (1.2წმ) დასრულების შემდეგ მთლიანად ვმალავთ ფენას
+            setTimeout(() => {
+                gateOverlay.classList.add('hidden');
+            }, 1250);
+        }
+
+        const DB_URL = "https://konteksto-ka-default-rtdb.europe-west1.firebasedatabase.app/leaderboard";
+
+        // ქულის შენახვა ბაზაში (მოთამაშის საუკეთესო შედეგს ინახავს)
+        async function saveScoreToLB(scoreVal) {
+            const name = sessionStorage.getItem('playerName');
+            if (!name || scoreVal <= 0) return;
+
+            // უსაფრთხო ID ქართული სახელისთვის
+            const userKey = encodeURIComponent(name).replace(/%/g, '_');
+            try {
+                const res = await fetch(`${DB_URL}/${userKey}.json`);
+                const existing = await res.json();
+                // თუ უფრო მაღალი ქულა დააგროვა, ვანახლებთ
+                if (!existing || scoreVal > existing.score) {
+                    await fetch(`${DB_URL}/${userKey}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: name, score: scoreVal, time: Date.now() })
+                    });
+                }
+            } catch (err) {
+                console.error("ლიდერბორდის შენახვის შეცდომა:", err);
+            }
+        }
+
+        // ლიდერბორდის გახსნა და ჩატვირთვა
+        async function openLeaderboard() {
+            const modal = document.getElementById('lbModal');
+            const list = document.getElementById('lbList');
+            modal.classList.add('show');
+            list.innerHTML = '<li>იტვირთება...</li>';
+
+            try {
+                const res = await fetch(`${DB_URL}.json`);
+                const data = await res.json();
+                if (!data) {
+                    list.innerHTML = '<li>ჯერ არავის უთამაშია 😊</li>';
+                    return;
+                }
+                const players = Object.values(data)
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 10);
+
+                list.innerHTML = players.map((p, i) =>
+                    `<li><span>${i + 1}. ${p.name}</span><span>${p.score} ქულა</span></li>`
+                ).join('');
+            } catch (err) {
+                list.innerHTML = '<li>ვერ ჩაიტვირთა 😔</li>';
+            }
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('lbModal').classList.remove('show');
+        }
+
+        // Enter ღილაკითაც რომ გაიღოს კარიბჭე
+        playerNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') openGate();
+        });
+
+
+        // პირველი 20 რაუნდი - მარტივი სიტყვები
+       
+const easyGames = [
+   // საქართველოს გეოგრაფია (32 კითხვა)
+ 
+  { secret: "შხარა", level: "მარტივი", question: "რომელია საქართველოს ყველაზე მაღალი მწვერვალი?", hints: ["მდებარეობს სვანეთში", "სიმაღლე 5193 მეტრია", "კავკასიონის მთავარი ქედის მწვერვალია"] },
+  { secret: "ალაზანი", level: "მარტივი", question: "რომელია საქართველოს ყველაზე გრძელი მდინარე (საქართველოს ფარგლებში)?", hints: ["მიედინება კახეთში", "ცნობილია ამავე სახელწოდების ველით", "მტკვრის მარცხენა შენაკადია"] },
+  { secret: "ფარავანი", level: "მარტივი", question: "რომელია საქართველოს ყველაზე დიდი ტბა ფართობის მიხედვით?", hints: ["მდებარეობს სამცხე-ჯავახეთში", "ვულკანურ-ტექტონიკური წარმოშობისაა", "მისგან გამოედინება მდინარე ფარავანი"] },
+  { secret: "რიწა", level: "მარტივი", question: "რომელია საქართველოს ყველაზე ღრმა ტბა?", hints: ["მდებარეობს აფხაზეთში", "მისი სიღრმე დაახლოებით 101 მეტრია", "მაღალმთიანი და ძალიან ლამაზი ტბაა"] },
+  { secret: "რიკოთი", level: "მარტივი", question: "რომელი უღელტეხილი აკავშირებს აღმოსავლეთ და დასავლეთ საქართველოს ცენტრალური მაგისტრალით?", hints: ["მდებარეობს ლიხის ქედზე", "აქ გადის ცნობილი საავტომობილო გვირაბი", "იწყება „რ“ ასოზე"] },
+  { secret: "კავკასიონი", level: "მარტივი", question: "რა ჰქვია ქედს, რომელიც საქართველოს ჩრდილოეთიდან გასდევს?", hints: ["იგი ევროპისა და აზიის ბუნებრივ საზღვრად ითვლება", "მასზე მდებარეობს შხარა და მყინვარწვერი", "საქართველოს ბუნებრივი ჩრდილოეთის კედელია"] },
+  { secret: "ბოჭორნა", level: "მარტივი", question: "რომელია საქართველოს ყველაზე მაღალი მუდმივად დასახლებული პუნქტი?", hints: ["მდებარეობს თუშეთში", "ზღვის დონიდან 2345 მეტრზეა", "ევროპის ერთ-ერთი ყველაზე მაღალი დასახლებაა"] },
+  { secret: "ოთხი", level: "მარტივი", question: "რამდენი ქვეყანა ესაზღვრება საქართველოს ხმელეთით?", hints: ["რუსეთი, თურქეთი, სომხეთი და აზერბაიჯანი", "5-ზე ნაკლებია", "ლუწი რიცხვია"] },
+  { secret: "შავი ზღვა", level: "მარტივი", question: "რომელ ზღვაზე გადის საქართველო?", hints: ["ბათუმი, ფოთი და სოხუმი მის სანაპიროზეა", "ბოსფორის სრუტით ხმელთაშუა ზღვას უკავშირდება", "სახელწოდებაში ფერი ურევია"] },
+  { secret: "რიონი", level: "მარტივი", question: "რომელი მდინარე ჩამოდის ქუთაისში?", hints: ["დასავლეთ საქართველოს უდიდესი მდინარეა", "შავ ზღვაში ჩაედინება ფოთთან", "ძველად მას ფაზისს უწოდებდნენ"] },
+  { secret: "ბორჯომ ხარაგაული", level: "მარტივი", question: "რომელია საქართველოს ყველაზე დიდი ეროვნული პარკი?", hints: ["მისი სახელი ორი ქალაქის/დაბისგან შედგება", "სამცხე-ჯავახეთსა და იმერეთს შორის მდებარეობს", "ცნობილია მინერალური წყლით ცნობილი ქალაქის სახელით"] },
+  { secret: "კახეთი", level: "მარტივი", question: "რომელ რეგიონში მდებარეობს ვაშლოვანის ნაკრძალი?", hints: ["აღმოსავლეთ საქართველოს მეღვინეობის მხარეა", "დედოფლისწყაროს მუნიციპალიტეტშია", "ნახევრადუდაბნოს ლანდშაფტით გამოირჩევა"] },
+  { secret: "პრომეთეს მღვიმე", level: "მარტივი", question: "რომელია საქართველოს ყველაზე ცნობილი დაცული კარსტული მღვიმე წყალტუბოსთან?", hints: ["სახელი ბერძნული მითოლოგიის გმირს უკავშირდება", "ადრე ყუმისთავის მღვიმეს უწოდებდნენ", "შიგნით სტალაქტიტები და მიწისქვეშა მდინარეა"] },
+  { secret: "კასპიის ზღვა", level: "მარტივი", question: "რომელ ზღვაში ჩაედინება მდინარე მტკვარი?", hints: ["სინამდვილეში მსოფლიოში ყველაზე დიდი ტბაა", "აზერბაიჯანის აღმოსავლეთით მდებარეობს", "იწყება „კ“ ასოზე"] },
+  { secret: "ლიხის ქედი", level: "მარტივი", question: "რომელი ქედი ყოფს საქართველოს აღმოსავლეთ და დასავლეთ ნაწილებად?", hints: ["მას სურამის ქედსაც უწოდებენ", "ამ ქედზე გადის რიკოთის უღელტეხილი", "კავკასიონსა და მცირე კავკასიონს აკავშირებს"] },
+  { secret: "სამეგრელო", level: "მარტივი", question: "რომელ მხარეში მდებარეობს მარტვილის კანიონი?", hints: ["დასავლეთ საქართველოს რეგიონია", "მისი ადმინისტრაციული ცენტრი ზუგდიდია", "მდინარე აბაშის ხეობაში მდებარეობს"] },
+  { secret: "ენგურის წყალსაცავი", level: "მარტივი", question: "რა ჰქვია საქართველოს უდიდეს ხელოვნურ წყალსაცავს?", hints: ["მდებარეობს მესტიისა და წალენჯიხის საზღვართან", "აქვს მსოფლიოში ერთ-ერთი უმაღლესი თაღოვანი კაშხალი", "სახელი სვანეთიდან მომდინარე მდინარისგან აქვს"] },
+  { secret: "ნინოწმინდა", level: "მარტივი", question: "რომელია საქართველოს ყველაზე სამხრეთით მდებარე ქალაქი?", hints: ["მდებარეობს სამცხე-ჯავახეთში", "სომხეთის საზღვართან ახლოსაა", "წმინდა ნინოს სახელს ატარებს"] },
+  { secret: "ბახმარო", level: "მარტივი", question: "რომელი მაღალმთიანი კურორტი მდებარეობს გურიაში, ზღვის დონიდან დაახლოებით 2000 მეტრზე?", hints: ["ჩოხატაურის მუნიციპალიტეტშია", "ცნობილია ზღვისა და მთის ჰაერის შერწყმით", "ყოველწლიურად ფერისცვალებას დოღი იმართება"] },
+  { secret: "ვარძია", level: "მარტივი", question: "რა ჰქვია კლდეში ნაკვეთ ქალაქს ასპინძის მუნიციპალიტეტში?", hints: ["აგებულია თამარ მეფისა და გიორგი III-ის დროს", "მდინარე მტკვრის მარცხენა ნაპირზეა", "ერუშეთის მთის კალთაზე მდებარეობს"] },
+  { secret: "იუპიტერი", level: "მარტივი", question: "რომელია მზის სისტემის ყველაზე დიდი პლანეტა?" },
+  { secret: "7", level: "მარტივი", question: "რამდენი კონტინენტია დედამიწაზე?" },
+  { secret: "შოთა რუსთაველი", level: "მარტივი", question: "ვინ დაწერა „ვეფხისტყაოსანი“?" },
+  { secret: "ოქრო", level: "მარტივი", question: "რომელი ქიმიური ელემენტის სიმბოლოა Au?" },
+  { secret: "ნილოსი", level: "მარტივი", question: "რომელია მსოფლიოში ყველაზე გრძელი მდინარე (ტრადიციული კლასიფიკაციით)?" },
+  { secret: "180", level: "მარტივი", question: "რამდენი გრადუსია სამკუთხედის შიდა კუთხეების ჯამი?" },
+  { secret: "ავსტრალია", level: "მარტივი", question: "რომელი ქვეყნის დედაქალაქია კანბერა?" },
+  { secret: "ლეონარდო და ვინჩი", level: "მარტივი", question: "ვინ დახატა „მონა ლიზა“?" },
+  { secret: "აზოტი", level: "მარტივი", question: "რომელი აირი შეადგენს დედამიწის ატმოსფეროს დაახლოებით 78%-ს?" },
+  { secret: "წყნარი ოკეანე", level: "მარტივი", question: "რომელია მსოფლიოში ყველაზე დიდი ოკეანე?" },
+  { secret: "206", level: "მარტივი", question: "რამდენი ძვალია ზრდასრული ადამიანის სხეულში?" },
+  { secret: "გეპარდი", level: "მარტივი", question: "რომელი ცხოველია ხმელეთზე ყველაზე სწრაფი?" },
+  { secret: "1939", level: "მარტივი", question: "რომელ წელს დაიწყო მეორე მსოფლიო ომი?" },
+  { secret: "მერკური", level: "მარტივი", question: "რომელია მზესთან ყველაზე ახლოს მდებარე პლანეტა?" },
+  { secret: "ნილ არმსტრონგი", level: "მარტივი", question: "ვინ იყო პირველი ადამიანი, ვინც მთვარეზე დადგა ფეხი?" },
+  { secret: "სირაქლემა", level: "მარტივი", question: "რომელი ფრინველია ყველაზე დიდი დედამიწაზე?" },
+  { secret: "პარიზი", level: "მარტივი", question: "რომელ ქალაქში მდებარეობს ეიფელის კოშკი?" },
+  { secret: "ეკვატორი", level: "მარტივი", question: "რა ჰქვია ხაზს, რომელიც დედამიწას ჩრდილოეთ და სამხრეთ ნახევარსფეროებად ყოფს?" },
+  { secret: "უილიამ შექსპირი", level: "მარტივი", question: "ვინ დაწერა „რომეო და ჯულიეტა“?" }
+    
+]
+const mediumGames = [
+   // (50 კითხვა)
+    // კინო (30 კითხვა)
+    { secret: "პარაზიტი", level: "საშუალო", question: "რომელი ფილმი გახდა პირველი არაინგლისურენოვანი ნამუშევარი, რომელმაც „ოსკარი“ მოიგო წლის საუკეთესო ფილმის კატეგორიაში?", hints: ["2019 წლის სამხრეთკორეული ფილმია", "რეჟისორი პონგ ჯუნ-ჰოა", "ორ ოჯახზე — ღარიბებსა და მდიდრებზეა"] },
+    { secret: "პიტერ ჯექსონი", level: "საშუალო", question: "ვინ არის რეჟისორი ტრილოგიისა „ბეჭდების მბრძანებელი“?", hints: ["ახალზელანდიელი რეჟისორია", "მანვე გადაიღო „ჰობიტის“ ტრილოგია", "მისი ინიციალებია პ.ჯ."] },
+    { secret: "მონანიება", level: "საშუალო", question: "რომელმა ქართულმა ფილმმა მოიგო 1984 წელს კანის კინოფესტივალის გრან-პრი (ჟიურის დიდი პრიზი)?", hints: ["თენგიზ აბულაძის ფილმია", "მთავარი უარყოფითი გმირი ვარლამ არავიძეა", "ფინალური ფრაზაა: „რა საჭიროა გზა, თუ ტაძრამდე არ მიგიყვანს“"] },
+    { secret: "გადარჩენილი", level: "საშუალო", question: "რა ჰქვია ფილმს, რომელშიც ლეონარდო დიკაპრიომ საბოლოოდ მოიგო თავისი პირველი „ოსკარი“ საუკეთესო მსახიობი კაცის როლისთვის?", hints: ["2015 წლის ფილმია (The Revenant)", "მასში დიკაპრიოს გმირს დათვი ესხმის თავს", "რეჟისორი ალეხანდრო გონსალეს ინიარიტუა"] },
+    { secret: "მაკულატურა", level: "საშუალო", question: "რომელ ფილმში შეასრულა სამუელ ლ. ჯექსონმა ჯულს უინფილდის როლი?", hints: ["1994 წლის საკულტო ფილმია (Pulp Fiction)", "რეჟისორი კვენტინ ტარანტინოა", "ჯონ ტრავოლტასა და უმა თურმანის ცნობილი ცეკვის სცენაა"] },
+    { secret: "ნათლია", level: "საშუალო", question: "რომელი ფილმით იწყება ფრაზა: „მე მას ისეთ წინადადებას შევთავაზებ, რომელზეც უარს ვერ იტყვის“?", hints: ["1972 წლის განგსტერული კლასიკაა", "მარლონ ბრანდო დონ ვიტო კორლეონეს თამაშობს", "რეჟისორი ფრენსის ფორდ კოპოლაა"] },
+    { secret: "ჯონ უილიამსი", level: "საშუალო", question: "ვინ დაწერა მუსიკა ფილმებისთვის „ვარსკვლავური ომები“, „ინდიანა ჯონსი“ და „ჰარი პოტერი“?", hints: ["ლეგენდარული ამერიკელი კომპოზიტორია", "ოსკარზე 50-ზე მეტჯერ იყო ნომინირებული", "სტივენ სპილბერგის მუდმივი თანამშრომელია"] },
+    { secret: "ელდარ შენგელაია", level: "საშუალო", question: "ვინ არის „ცისფერი მთები ანუ დაუჯერებელი ამბის“ რეჟისორი?", hints: ["ცნობილი ქართველი კინორეჟისორია", "მისი ძმაც რეჟისორი იყო (გიორგი)", "მანვე გადაიღო „შერეკილები“"] },
+    { secret: "გარიყული", level: "საშუალო", question: "რომელ ფილმში თამაშობს ტომ ჰენქსი მამაკაცს, რომელიც უკაცრიელ კუნძულზე ხვდება და ფრენბურთის ბურთს „უილსონს“ დაარქმევს?", hints: ["2000 წლის ფილმია (Cast Away)", "FedEx-ის თანამშრომელზეა", "ავიაკატასტროფის შემდეგ კუნძულზე 4 წელს ატარებს"] },
+    { secret: "მზეთუნახავი და ურჩხული", level: "საშუალო", question: "რომელია ისტორიაში პირველი სრულმეტრაჟიანი ანიმაციური ფილმი, რომელიც „ოსკარზე“ საუკეთესო ფილმის კატეგორიაში იყო ნომინირებული?", hints: ["Disney-ს 1991 წლის ანიმაციაა", "მთავარ გმირ გოგონას ბელი ჰქვია", "მოჯადოებულ სასახლეში ნივთები ლაპარაკობენ"] },
+    { secret: "ჰიტ ლეჯერი", level: "საშუალო", question: "ვინ ასრულებს ჯოკერის როლს კრისტოფერ ნოლანის ფილმში „ბნელი რაინდი“ (2008)?", hints: ["ავსტრალიელი მსახიობი იყო", "ამ როლისთვის ოსკარი სიკვდილის შემდეგ მიიღო", "მისი ცნობილი ფრაზაა: „Why so serious?“"] },
+    { secret: "ჰალ 9000", level: "საშუალო", question: "რა ჰქვია ხელოვნურ ინტელექტს სტენლი კუბრიკის ფილმში „2001: კოსმოსური ოდისეა“?", hints: ["კოსმოსური ხომალდის წითელთვალიანი კომპიუტერია", "მისი სახელი სამი ასოსა და რიცხვისგან შედგება", "„მაპატიე, დეივ, ამის გაკეთება არ შემიძლია“"] },
+    { secret: "მატრიცა", level: "საშუალო", question: "რომელ ფილმშია ცნობილი სცენა, სადაც მთავარი გმირი წითელ და ლურჯ აბს შორის აკეთებს არჩევანს?", hints: ["1999 წლის სამეცნიერო ფანტასტიკაა", "კიანუ რივზი ნეოს როლს ასრულებს", "ტყვიების აცილების საკულტო სცენა აქვს"] },
+    { secret: "ჰაიაო მიაძაკი", level: "საშუალო", question: "ვინ არის ანიმაციური სტუდია „Ghibli“-ს თანადამფუძნებელი და „უჩინარების“ (Spirited Away) რეჟისორი?", hints: ["მსოფლიოში ყველაზე ცნობილი იაპონელი ანიმატორია", "მან შექმნა „ჩემი მეზობელი ტოტორო“", "მისი ანიმაციები ხელით ხატვით გამოირჩევა"] },
+    { secret: "ლა ლა ლენდი", level: "საშუალო", question: "„ტიტანიკი“, „ყველაფერი ევას შესახებ“ და კიდევ რომელი ფილმი იყო ნომინირებული „ოსკარზე“ რეკორდულ 14 კატეგორიაში?", hints: ["2016 წლის მიუზიკლია", "რაიან გოსლინგი და ემა სტოუნი თამაშობენ", "ლოს-ანჯელესში ჯაზ-პიანისტისა და მსახიობის სიყვარულზეა"] },
+    { secret: "მე ბებია ილიკო და ილარიონი", level: "საშუალო", question: "რომელ ქართულ ფილმში თამაშობს სესილია თაყაიშვილი ბებიის (ოლღას) დაუვიწყარ როლს?", hints: ["ნოდარ დუმბაძის რომანის მიხედვითაა", "მთავარი გმირი ზურიკელაა", "გურიის სოფელში ვითარდება მოქმედება"] },
+    { secret: "კრისტოფერ ნოლანი", level: "საშუალო", question: "რომელი რეჟისორის ფილმებია „დასაწყისი“ (Inception), „ინტერსტელარი“ და „ოპენჰაიმერი“?", hints: ["ბრიტანელ-ამერიკელი რეჟისორია", "მანვე გადაიღო „ბნელი რაინდის“ ტრილოგია", "უყვარს დროსთან და სიზმრებთან თამაში"] },
+    { secret: "არავინ საუბრობს მებრძოლთა კლუბზე", level: "საშუალო", question: "რა ჰქვია ფილმ „მებრძოლთა კლუბის“ მთავარ დაუწერელ წესს?", hints: ["ეს პირველი და მეორე წესია", "უკავშირდება კლუბის შესახებ დუმილს", "ბრედ პიტი და ედვარდ ნორტონი თამაშობენ"] },
+    { secret: "დაიან კიტონი", level: "საშუალო", question: "ვინ ითამაშა ენი ჰოლის როლი ვუდი ალენის ამავე სახელწოდების ფილმში და „ოსკარი“ მოიგო?", hints: ["ასევე თამაშობდა „ნათლიაში“ (მაიკლის ცოლი)", "ცნობილი იყო მამაკაცური სტილის სამოსით", "ამერიკელი მსახიობია"] },
+    { secret: "ნათება", level: "საშუალო", question: "რომელ ფილმში ხდება მოქმედება სასტუმრო „ოვერლუკში“?", hints: ["სტივენ კინგის რომანის ეკრანიზაციაა", "რეჟისორი სტენლი კუბრიკია", "ჯეკ ნიკოლსონი კარებს ნაჯახით ამტვრევს"] },
+    { secret: "ავატარი", level: "საშუალო", question: "რომელია ისტორიაში ყველაზე შემოსავლიანი ფილმი (ინფლაციის გაუთვალისწინებლად)?", hints: ["ჯეიმს კემერონის 2009 წლის ფილმია", "მოქმედება პლანეტა პანდორაზე ხდება", "ლურჯი ფერის ჰუმანოიდებზეა (ნა’ვი)"] },
+    { secret: "უეს ანდერსონი", level: "საშუალო", question: "ვინ არის რეჟისორი ფილმებისა „დიდი სასტუმრო ბუდაპეშტი“ და „მთვარის სამეფო“?", hints: ["ცნობილია იდეალურად სიმეტრიული კადრებით", "უყვარს პასტელური ფერები", "ამერიკელი რეჟისორია"] },
+    { secret: "გიორგი შენგელაია", level: "საშუალო", question: "ვინ არის „ვერის უბნის მელოდიების“ რეჟისორი?", hints: ["ელდარ შენგელაიას ძმაა", "მანვე გადაიღო „ფიროსმანი“", "სოფიკო ჭიაურელი და ბუბა კიკაბიძე თამაშობენ"] },
+    { secret: "ენტონი ჰოპკინსი", level: "საშუალო", question: "რომელმა მსახიობმა შეასრულა ჰანიბალ ლექტერის როლი ფილმში „კრავთა დუმილი“ (1991)?", hints: ["უელსელი (ბრიტანელი) მსახიობია", "ამ როლისთვის ეკრანზე სულ 16 წუთი გამოჩნდა და ოსკარი მოიგო", "მეორე ოსკარი ფილმ „მამისთვის“ მიიღო"] },
+    { secret: "ევა", level: "საშუალო", question: "რა ჰქვია რობოტს ფილმში „უოლ-ი“ (WALL-E), რომელსაც იგი დედამიწაზე პოულობს და უყვარდება?", hints: ["თეთრი, მფრინავი რობოტია", "ბიბლიური პირველი ქალის სახელი ჰქვია", "სამასოიანი სახელია"] },
+    { secret: "მერილ სტრიპი", level: "საშუალო", question: "რომელი მსახიობი ფლობს რეკორდს „ოსკარზე“ ყველაზე მეტი ნომინაციით ქალთა შორის (21 ნომინაცია)?", hints: ["ამერიკელი ლეგენდარული მსახიობია", "თამაშობდა ფილმში „ეშმაკს აცვია პრადა“", "3 ოსკარი აქვს მოგებული"] },
+    { secret: "ტიტანიკი", level: "საშუალო", question: "რომელ ფილმში ჟღერს სიმღერა „My Heart Will Go On“ სელინ დიონის შესრულებით?", hints: ["1997 წლის ფილმია", "ლეონარდო დიკაპრიო და ქეით უინსლეტი თამაშობენ", "უზარმაზარი გემის ჩაძირვაზეა"] },
+    { secret: "მარტინ სკორსეზე", level: "საშუალო", question: "ვინ არის რეჟისორი ფილმებისა „ტაქსის მძღოლი“, „კარგი ბიჭები“ და „უოლ-სტრიტის მგელი“?", hints: ["განგსტერული კინოს ლეგენდაა", "ხშირად თანამშრომლობს დე ნიროსთან და დიკაპრიოსთან", "ითალიური წარმოშობის ამერიკელი რეჟისორია"] },
+    { secret: "ნაიარევი სახე", level: "საშუალო", question: "რომელ ფილმშია ცნობილი პერსონაჟი ტონი მონტანა?", hints: ["1983 წლის ფილმია (Scarface)", "ალ პაჩინო მთავარ როლშია", "„Say hello to my little friend!“"] },
+    { secret: "ჰანს ციმერი", level: "საშუალო", question: "რა ჰქვია კომპოზიტორს, რომელმაც მუსიკა დაწერა „გლადიატორის“, „ინტერსტელარის“, „დიუნისა“ და „მეფე ლომისთვის“?", hints: ["გერმანელი კომპოზიტორია", "ხშირად თანამშრომლობს კრისტოფერ ნოლანთან", "მის მუსიკაში ორგანი და ძლიერი დასარტყამები ჭარბობს"] },
+    { secret: "ფარნავაზ I", level: "საშუალო", question: "რომელი მეფე ითვლება ქართლის (იბერიის) სამეფოს დამაარსებლად?", hints: ["მან შექმნა მწიგნობრობა ქართული და სახელმწიფო ენად აქცია", "ლეგენდის თანახმად, გამოქვაბულში განძი იპოვა", "ძვ. წ. III საუკუნის მმართველი, ფარნავაზიანთა დინასტიის ფუძემდებელი"], words: { "ფარნავაზ I": 1, "ფარნავაზი": 1, "ფარნავაზ პირველი": 1 } },
+    { secret: "326", level: "საშუალო", question: "რომელ წელს გამოცხადდა ქრისტიანობა ქართლში სახელმწიფო რელიგიად?", hints: ["ტრადიციული თარიღით, მეფე მირიან III-ის დროს მოხდა", "წმინდა ნინოს ქადაგებას უკავშირდება", "IV საუკუნის პირველი ნახევარია"], words: { "326": 1, "326 წელი": 1 } },
+    { secret: "ვახტანგ I გორგასალი", level: "საშუალო", question: "რომელი ქართველი მეფე ითვლება თბილისის დამაარსებლად?", hints: ["მისი ზედმეტსახელი მუზარადზე გამოსახული ცხოველისგან მოდის", "ნადირობისას ხოხობი თბილ წყაროში ჩავარდა", "V საუკუნის უდიდესი ქართველი მონარქი"], words: { "ვახტანგ I გორგასალი": 1, "ვახტანგ გორგასალი": 1, "გორგასალი": 1, "ვახტანგ პირველი": 1 } },
+    { secret: "ბაგრატ III", level: "საშუალო", question: "ვინ იყო გაერთიანებული საქართველოს პირველი მეფე?", hints: ["მისი სახელი ჰქვია ქუთაისში მდებარე ცნობილ ტაძარს", "ბაგრატიონთა დინასტიის წარმომადგენელი X–XI საუკუნეების მიჯნაზე", "აფხაზთა და ქართველთა სამეფოები გააერთიანა"], words: { "ბაგრატ III": 1, "ბაგრატ მესამე": 1, "ბაგრატი": 1 } },
+    { secret: "1121", level: "საშუალო", question: "რომელ წელს გაიმართა დიდგორის ბრძოლა?", hints: ["ამ ბრძოლას „ძლევაჲ საკვირველი“ ეწოდება", "XII საუკუნის 20-იანი წლების დასაწყისია", "12 აგვისტოს აღინიშნება როგორც დიდგორობა"], words: { "1121": 1, "1121 წელი": 1, "1121 წლის 12 აგვისტო": 1 } },
+    { secret: "დავით IV აღმაშენებელი", level: "საშუალო", question: "რომელმა მეფემ შეწყვიტა თურქ-სელჩუკებისთვის ხარკის გადახდა?", hints: ["მან შექმნა მუდმივი არმია და გელათის აკადემია დააარსა", "1099 წელს შეწყვიტა ხარკის გადახდა", "„გალობანი სინანულისანის“ ავტორია"], words: { "დავით IV აღმაშენებელი": 1, "დავით აღმაშენებელი": 1, "აღმაშენებელი": 1, "დავით მეოთხე": 1 } },
+    { secret: "თამარ მეფე", level: "საშუალო", question: "ვინ იყო საქართველოს ისტორიაში პირველი ქალი მონარქი („მეფე“)?", hints: ["მისი მმართველობის პერიოდს „ოქროს ხანას“ უწოდებენ", "გიორგი III-ის ასული, მეფობდა 1184–1213 წლებში", "მისი ეპოქის მთავარი პოეტური ნაწარმოები „ვეფხისტყაოსანია“"], words: { "თამარ მეფე": 1, "თამარი": 1, "თამარ": 1 } },
+    { secret: "XII-XIII საუკუნე", level: "საშუალო", question: "რომელ საუკუნეებში დაწერა შოთა რუსთაველმა „ვეფხისტყაოსანი“?", hints: ["ემთხვევა საქართველოს ოქროს ხანის პიკს", "თამარ მეფის ეპოქას უკავშირდება", "ორი მომიჯნავე საუკუნის მიჯნაა შუა საუკუნეებში"], words: { "XII-XIII საუკუნე": 1, "XII-XIII": 1, "მე-12 მე-13": 1, "XII საუკუნის ბოლო": 1 } },
+    { secret: "დავით IV აღმაშენებელი", level: "საშუალო", question: "რომელი მეფის დროს გადატანილ იქნა საქართველოს დედაქალაქი ქუთაისიდან თბილისში?", hints: ["ეს მოვლენა დიდგორის ბრძოლის მომდევნო წელს (1122) მოხდა", "400-წლიანი არაბული ბატონობის შემდეგ ქალაქი გაათავისუფლა", "იგივე მეფე, რომელმაც გელათის მონასტერი ააგო"], words: { "დავით IV აღმაშენებელი": 1, "დავით აღმაშენებელი": 1, "აღმაშენებელი": 1, "დავით მეოთხე": 1 } },
+    { secret: "1795", level: "საშუალო", question: "რომელ წელს გაიმართა კრწანისის ბრძოლა?", hints: ["11 სექტემბერს აღა-მაჰმად-ხანის ჯართან მოხდა", "ამ ბრძოლაში იბრძოდა 300 არაგველი", "XVIII საუკუნის ბოლო ათწლეულია"], words: { "1795": 1, "1795 წელი": 1, "1795 წლის 11 სექტემბერი": 1 } },
+    { secret: "გეორგიევსკის ტრაქტატი", level: "საშუალო", question: "რა ერქვა ხელშეკრულებას, რომელიც 1783 წელს ქართლ-კახეთის სამეფოსა და რუსეთის იმპერიას შორის დაიდო?", hints: ["მას ხელი მოეწერა ჩრდილოეთ კავკასიის ერთ-ერთ ციხესიმაგრეში", "ქართლ-კახეთი რუსეთის პროტექტორატში შევიდა", "მეფე ერეკლე II-ის სახელს უკავშირდება"], words: { "გეორგიევსკის ტრაქტატი": 1, "გეორგიევსკი": 1 } },
+    { secret: "1801", level: "საშუალო", question: "რომელ წელს გააუქმა რუსეთის იმპერიამ ქართლ-კახეთის სამეფო?", hints: ["XIX საუკუნის სულ პირველი წელია", "ალექსანდრე I-ის მანიფესტით განხორციელდა", "გეორგიევსკის ტრაქტატიდან 18 წლის შემდეგ მოხდა"], words: { "1801": 1, "1801 წელი": 1 } },
+    { secret: "ერეკლე II", level: "საშუალო", question: "ვინ იყო „სამასი არაგველის“ ბრძოლის ეპოქის მეფე?", hints: ["ხალხი სიყვარულით „პატარა კახს“ უწოდებდა", "კრწანისის ბრძოლაში 75 წლის ასაკში მონაწილეობდა", "მან ხელი მოაწერა გეორგიევსკის ტრაქტატს"], words: { "ერეკლე II": 1, "ერეკლე მეორე": 1, "ერეკლე": 1 } },
+    { secret: "1918", level: "საშუალო", question: "რომელ წელს გამოცხადდა საქართველოს პირველი დემოკრატიული რესპუბლიკის დამოუკიდებლობა?", hints: ["26 მაისს აღინიშნება როგორც დამოუკიდებლობის დღე", "პირველი მსოფლიო ომის დასრულების წელია", "1921 წლამდე გაგრძელდა"], words: { "1918": 1, "1918 წელი": 1, "1918 წლის 26 მაისი": 1 } },
+    { secret: "ნოე ჟორდანია", level: "საშუალო", question: "ვინ იყო საქართველოს დემოკრატიული რესპუბლიკის (1918–1921) მთავრობის თავმჯდომარე?", hints: ["ქართველი სოციალ-დემოკრატი (მენშევიკი) პოლიტიკოსი", "1921 წელს ემიგრაციაში, საფრანგეთში წავიდა", "მისი სახელი ჰქვია სანაპიროს თბილისში"], words: { "ნოე ჟორდანია": 1, "ჟორდანია": 1 } },
+    { secret: "1921", level: "საშუალო", question: "რომელ წელს მოხდა საბჭოთა რუსეთის მიერ საქართველოს ოკუპაცია?", hints: ["25 თებერვალს წითელი არმია თბილისში შევიდა", "კოჯორ-ტაბახმელასთან იუნკერები იბრძოდნენ", "პირველი რესპუბლიკის დასასრულის წელია"], words: { "1921": 1, "1921 წელი": 1, "1921 წლის 25 თებერვალი": 1 } },
+    { secret: "1991", level: "საშუალო", question: "რომელ წელს აღადგინა საქართველომ სახელმწიფოებრივი დამოუკიდებლობა საბჭოთა კავშირის დაშლის წინ?", hints: ["9 აპრილს მოეწერა ხელი დამოუკიდებლობის აღდგენის აქტს", "იმავე წლის მაისში ჩატარდა პირველი საპრეზიდენტო არჩევნები", "XX საუკუნის 90-იანი წლების დასაწყისია"], words: { "1991": 1, "1991 წელი": 1, "1991 წლის 9 აპრილი": 1 } },
+    { secret: "ზვიად გამსახურდია", level: "საშუალო", question: "ვინ იყო დამოუკიდებელი საქართველოს პირველი პრეზიდენტი?", hints: ["ცნობილი მწერლის, კონსტანტინე გამსახურდიას შვილი", "დისიდენტი და ეროვნული მოძრაობის ლიდერი", "1991 წლის 9 აპრილს გამოაცხადა დამოუკიდებლობის აღდგენა"], words: { "ზვიად გამსახურდია": 1, "გამსახურდია": 1 } },
+    { secret: "იაკობ ცურტაველი", level: "საშუალო", question: "ვინ იყო „შუშანიკის წამების“ ავტორი (მოვლენები ვახტანგ გორგასლის ეპოქაში ვითარდება)?", hints: ["ჩვენამდე მოღწეული უძველესი ქართული ლიტერატურული ძეგლის ავტორი", "იგი პიტიახშ ვარსქენის კარის მღვდელი იყო", "V საუკუნის ქართველი ჰაგიოგრაფი"], words: { "იაკობ ცურტაველი": 1, "ცურტაველი": 1, "იაკობ ხუცესი": 1 } },
+    { secret: "ასომთავრული", level: "საშუალო", question: "რა ეწოდება ქართულ ძველ ანბანს, რომელიც V საუკუნეში შეიქმნა?", hints: ["მისი მეორე სახელწოდებაა მრგვლოვანი", "ქართული დამწერლობის სამი საფეხურიდან პირველია", "მას მოჰყვა ნუსხური და შემდეგ მხედრული"], words: { "ასომთავრული": 1, "მრგვლოვანი": 1 } }
+];
+
+    const hardGames = [
+    // რთული და სააზროვნო (26 კითხვა)
+    { secret: "ტვინი", level: "რთული", question: "რომელი ორგანო იყენებს ადამიანის სხეულის ჟანგბადის დაახლოებით 20%-ს, მიუხედავად იმისა, რომ წონით მხოლოდ 2%-ს შეადგენს?", hints: ["ნერვული სისტემის ცენტრია", "თავის ქალაშია მოთავსებული", "აზროვნებასა და მეხსიერებაზეა პასუხისმგებელი"] },
+    { secret: "მპემბას ეფექტი", level: "რთული", question: "რა ჰქვია ფიზიკურ მოვლენას, როდესაც ცხელი წყალი ზოგიერთ პირობებში ცივ წყალზე უფრო სწრაფად იყინება?", hints: ["სახელი ტანზანიელი სტუდენტისგან მიიღო", "ნაყინის მომზადებისას შენიშნა", "იწყება „მ“ ასოზე"] },
+    { secret: "ნეპალი", level: "რთული", question: "რომელი ქვეყნის დროშა არ არის მართკუთხა ან კვადრატული ფორმის?", hints: ["მდებარეობს ჰიმალაის მთებში", "ორი სამკუთხედისგან შედგება", "მის ტერიტორიაზეა ევერესტი"] },
+    { secret: "პალინდრომი", level: "რთული", question: "რა ეწოდება სიტყვას, წინადადებას ან რიცხვს, რომელიც ორივე მხრიდან (წინ და უკან) ერთნაირად იკითხება?", hints: ["მაგალითებია: „აბა“, „იგი“, „121“", "ბერძნული სიტყვიდან მოდის („უკან სირბილი“)", "იწყება „პ“ ასოზე"] },
+    { secret: "ვენერა", level: "რთული", question: "რომელ პლანეტაზეა დღე-ღამე უფრო გრძელი, ვიდრე მისი წელიწადი?", hints: ["მზის სისტემის ყველაზე ცხელი პლანეტაა", "მას „ცისკრის ვარსკვლავსაც“ უწოდებენ", "თავისი ღერძის გარშემო ძალიან ნელა ბრუნავს"] },
+    { secret: "ჩაძირული ხარჯების ხაფანგი", level: "რთული", question: "რა ჰქვია ფსიქოლოგიურ ფენომენს, როდესაც ადამიანი საკუთარი გადაწყვეტილების სისწორეში რწმუნდება მხოლოდ იმიტომ, რომ მისთვის უკვე ბევრი დრო ან ფული აქვს დახარჯული?", hints: ["ინგლისურად Sunk Cost Fallacy ჰქვია", "ეკონომიკასა და ფსიქოლოგიაში იყენებენ", "უკავშირდება „ჩაძირულ“ ხარჯებს"] },
+    { secret: "ღამურა", level: "რთული", question: "რომელია ერთადერთი ძუძუმწოვარი, რომელსაც აქტიური ფრენა შეუძლია?", hints: ["ღამის ცხოველია", "ორიენტირებისთვის ექოლოკაციას იყენებს", "მღვიმეებში თავდაყირა სძინავს"] },
+    { secret: "შესართავი", level: "რთული", question: "რა ეწოდება წერტილს მდინარის კალაპოტში, სადაც იგი ზღვაში ან ტბაში ჩაედინება?", hints: ["სათავის საპირისპირო ტერმინია", "გეოგრაფიული ტერმინია", "იწყება „შ“ ასოზე"] },
+    { secret: "წყალბადი", level: "რთული", question: "რომელი ქიმიური ელემენტია მზის შემადგენლობაში ყველაზე დიდი რაოდენობით?", hints: ["ყველაზე მსუბუქი და მარტივი ელემენტია", "პერიოდულ სისტემაში პირველია (H)", "სამყაროში ყველაზე გავრცელებულია"] },
+    { secret: "ომონიმი", level: "რთული", question: "რა ჰქვია ენათმეცნიერებაში სიტყვას, რომელიც დაწერითა და წარმოთქმით ერთნაირია, მაგრამ სხვადასხვა მნიშვნელობა აქვს?", hints: ["მაგალითად: „ბარი“ (ინსტრუმენტი და კაფე)", "არ აგერიოს სინონიმსა და ანტონიმში", "იწყება „ო“ ასოზე"] },
+    { secret: "ვატიკანი", level: "რთული", question: "რომელია მსოფლიოში ყველაზე პატარა სუვერენული სახელმწიფო?", hints: ["მდებარეობს რომის ტერიტორიაზე", "რომის პაპის რეზიდენციაა", "ფართობი 0.44 კვ.კმ-ია"] },
+    { secret: "სავსემთვარეობა", level: "რთული", question: "რა ეწოდება მთვარის ფაზას, როდესაც იგი მთლიანად განათებულია?", hints: ["მთვარე დედამიწის საპირისპირო მხარესაა მზესთან მიმართებაში", "იდეალური წრის ფორმას იღებს", "ლეგენდებით მაქციებს უკავშირდება"] },
+    { secret: "ბარძაყის ძვალი", level: "რთული", question: "რომელია ადამიანის სხეულში ყველაზე გრძელი და ძლიერი ძვალი?", hints: ["ფეხის ზედა ნაწილში მდებარეობს", "მენჯსა და მუხლს აკავშირებს", "ლათინურად Femur ჰქვია"] },
+    { secret: "მარიანას ღრმული", level: "რთული", question: "რა ჰქვია ოკეანის ყველაზე ღრმა წერტილს დედამიწაზე?", hints: ["წყნარ ოკეანეში მდებარეობს", "მისი სიღრმე დაახლოებით 11 კილომეტრია", "ევერესტზე ღრმაა"] },
+    { secret: "ავსტრალია", level: "რთული", question: "რომელია ერთადერთი კონტინენტი, სადაც არ არის მოქმედი ვულკანი?", hints: ["სამხრეთ ნახევარსფეროშია", "აქ ბინადრობენ კენგურუები და კოალები", "ერთდროულად ქვეყანაცაა და კონტინენტიც"] },
+    { secret: "აპიოლოგია", level: "რთული", question: "რა ეწოდება მეცნიერებას, რომელიც ფუტკრებს შეისწავლის?", hints: ["ლათინური სიტყვიდან Apis (ფუტკარი) მოდის", "ზოოლოგიის დარგია", "იწყება „ა“ ასოზე"] },
+    { secret: "კივი", level: "რთული", question: "რომელი ფრინველი დებს ყველაზე დიდ კვერცხს სხეულის ზომასთან შეფარდებით?", hints: ["ახალი ზელანდიის სიმბოლოა", "არ აქვს ფრთები და არ შეუძლია ფრენა", "სახელი პოპულარულ ხილს ემთხვევა"] },
+    { secret: "ლეთე", level: "რთული", question: "რა ჰქვია ბერძნულ მითოლოგიაში მდინარეს, რომლის წყლის დალევის შემდეგაც სულები ყველაფერს ივიწყებდნენ?", hints: ["მიწისქვეშა სამყაროში (ჰადესში) მიედინება", "დავიწყების მდინარეს უწოდებენ", "ოთხი ასოსგან შედგება"] },
+    { secret: "ვერცხლი", level: "რთული", question: "რომელი ლითონია საუკეთესო ელექტროგამტარი?", hints: ["ქიმიური სიმბოლოა Ag", "ძვირფასი ლითონია (ოქროს შემდეგ)", "მოთეთრო-რუხი ბზინვარება აქვს"] },
+    { secret: "იზოჰიფსი", level: "რთული", question: "რა ეწოდება ხაზს რუკაზე, რომელიც ერთნაირი სიმაღლის წერტილებს აერთებს?", hints: ["ასევე ჰქვია ჰორიზონტალი", "ტოპოგრაფიულ რუკებზე იყენებენ", "იწყება „იზო“ პრეფიქსით"] },
+    { secret: "სარგასოს ზღვა", level: "რთული", question: "რომელია ერთადერთი ზღვა დედამიწაზე, რომელსაც ხმელეთის ნაპირები არ გააჩნია?", hints: ["ატლანტის ოკეანეში მდებარეობს", "მისი საზღვრები ოკეანის დინებებია", "სახელი წყალმცენარეებისგან მიიღო"] },
+    { secret: "სუბლიმაცია", level: "რთული", question: "რა ჰქვია პროცესს, როდესაც მყარი ნივთიერება პირდაპირ აირად მდგომარეობაში გადადის (თხევადის გარეშე)?", hints: ["ასე იქცევა მშრალი ყინული", "ფიზიკური ტერმინია", "იწყება „ს“ ასოზე"] },
+    { secret: "რვაფეხა", level: "რთული", question: "რომელი ცხოველის სისხლია ლურჯი ფერის სპილენძის შემცველობის გამო?", hints: ["სამი გული აქვს", "ზღვის ცხოველია რვა საცეცით", "ძალიან ჭკვიანი მოლუსკია"] },
+    { secret: "დეფლაცია", level: "რთული", question: "რა ეწოდება მდგომარეობას, როდესაც ქვეყანაში ფასების საერთო დონე მცირდება?", hints: ["ინფლაციის საპირისპირო მოვლენაა", "ეკონომიკური ტერმინია", "იწყება „დ“ ასოზე"] },
+    { secret: "ჟანგბადი", level: "რთული", question: "რომელია ყველაზე გავრცელებული ქიმიური ელემენტი დედამიწის ქერქში?", hints: ["სუნთქვისთვის აუცილებელია", "ქიმიური სიმბოლოა O", "ატმოსფეროს 21%-ს შეადგენს"] },
+    { secret: "პოსტ ჰოკ", level: "რთული", question: "რა ჰქვია ლოგიკურ შეცდომას, როდესაც ადამიანი მოვლენის მიზეზად თვლის იმას, რაც უბრალოდ მანამდე მოხდა?", hints: ["ლათინური ფრაზაა: „ამის შემდეგ, მაშასადამე ამის გამო“", "ორი მოკლე სიტყვისგან შედგება", "იწყება „პოსტ“ სიტყვით"] },    
+    { secret: "ვერცხლისწყალი", level: "რთული", question: "რომელია ერთადერთი მეტალი, რომელიც ოთახის ტემპერატურაზე თხევად მდგომარეობაშია?", hints: ["ძველად თერმომეტრებსა და ბარომეტრებში ფართოდ იყენებდნენ", "მისი ქიმიური სიმბოლოა Hg", "ლათინური სახელი რომაულ ღმერთსა და პლანეტას ემთხვევა"], words: { "ვერცხლისწყალი": 1, "Hg": 1, "hg": 1 } },
+    { secret: "დანინგ-კრიუგერის ეფექტი", level: "რთული", question: "რა ჰქვია ეფექტს, როდესაც დაბალი კომპეტენციის მქონე ადამიანები ზედმეტად თავდაჯერებულნი არიან, ხოლო პროფესიონალები საკუთარ თავში ეჭვს იპარავენ?", hints: ["კოგნიტური მიკერძოება, რომელიც ორმა ფსიქოლოგმა აღწერა", "ხშირად ახსენებენ „სულელების პიკის“ კონტექსტში", "სახელწოდება ორი გვარისგან შედგება"], words: { "დანინგ-კრიუგერის ეფექტი": 1, "დანინგ-კრიუგერი": 1, "დანინგ კრიუგერი": 1 } },
+    { secret: "კანადა", level: "რთული", question: "რომელ ქვეყანას აქვს მსოფლიოში ყველაზე მეტი ბუნებრივი ტბა?", hints: ["მსოფლიოს ტბების 60%-ზე მეტი აქ მდებარეობს", "მისი დროშის ცენტრში ნეკერჩხლის ფოთოლია", "ტერიტორიის ფართობით მსოფლიოში მეორე ადგილზეა"], words: { "კანადა": 1 } },
+    { secret: "ალექსანდრე ფლემინგი", level: "რთული", question: "ვინ აღმოაჩინა პენიცილინი 1928 წელს?", hints: ["შოტლანდიელი ბაქტერიოლოგი, რომელმაც ეს აღმოჩენა შემთხვევით გააკეთა", "ლაბორატორიაში პეტრის ჯამში გაჩენილმა ობმა მიიქცია მისი ყურადღება", "1945 წელს ნობელის პრემია მიიღო მედიცინაში"], words: { "ალექსანდრე ფლემინგი": 1, "ფლემინგი": 1 } },
+    { secret: "უმარტივესი ახსნა", level: "რთული", question: "რა არის „ოკამის სამართებელი“ ფილოსოფიასა და მეცნიერებაში (რომელ ჰიპოთეზას ენიჭება უპირატესობა)?", hints: ["მეთოდოლოგიური პრინციპი, რომელიც ზედმეტ დაშვებებს „ჭრის“", "არ უნდა გავამრავლოთ არსებები აუცილებლობის გარეშე", "თუ ორი ახსნა თანაბარია, უკეთესია ის, რომელიც ნაკლებ რთულია"], words: { "უმარტივესი ახსნა": 1, "უმარტივესი": 1, "სიმარტივე": 1, "მარტივი": 1 } },
+    { secret: "ტროპოსფერო", level: "რთული", question: "რომელია დედამიწის ატმოსფეროს ყველაზე ქვედა ფენა, სადაც თითქმის ყველა ამინდის მოვლენა ხდება?", hints: ["აქ გროვდება ატმოსფეროს მასის დაახლოებით 75-80%", "მის ზემოთ სტრატოსფერო მდებარეობს", "ბერძნული სიტყვა „ტროპოს“ ცვლილებას ან მოძრაობას ნიშნავს"], words: { "ტროპოსფერო": 1 } },
+    { secret: "1453", level: "რთული", question: "რომელ წელს დაეცა კონსტანტინოპოლი ოსმალეთის იმპერიის ხელში?", hints: ["მე-15 საუკუნის შუა პერიოდია", "ამ მოვლენით დასრულდა ბიზანტიის იმპერია", "ისტორიკოსების ნაწილი ამ თარიღს შუა საუკუნეების დასასრულად მიიჩნევს"], words: { "1453": 1, "1453 წელი": 1 } },
+    { secret: "ალბერტ აინშტაინი", level: "რთული", question: "ვინ არის „ფარდობითობის თეორიის“ ავტორი?", hints: ["ცნობილია ფორმულით E = mc²", "ნობელის პრემია ფოტოელექტრული ეფექტის ახსნისთვის მიიღო", "გერმანული წარმოშობის ფიზიკოსი, მე-20 საუკუნის მეცნიერების სიმბოლო"], words: { "ალბერტ აინშტაინი": 1, "აინშტაინი": 1 } },
+    { secret: "პარეიდოლია", level: "რთული", question: "რა ჰქვია ფსიქოლოგიურ მოვლენას, როდესაც ადამიანი შემთხვევით ვიზუალურ ფორმებში სახეებს ან ნაცნობ საგნებს ხედავს?", hints: ["მაგალითად, როცა ღრუბლებში ცხოველებს ან მთვარეზე სახეს ვამჩნევთ", "აპოფენიის ერთ-ერთი კონკრეტული სახეობაა", "ევოლუციურად საფრთხის ან თანამოძმის სწრაფად ამოცნობას უკავშირდება"], words: { "პარეიდოლია": 1 } },
+    { secret: "ნათხემი", level: "რთული", question: "რომელია ადამიანის ტვინის ის ნაწილი, რომელიც პასუხისმგებელია მოძრაობის კოორდინაციასა და წონასწორობაზე?", hints: ["კეფის ქვედა ნაწილში, დიდი ჰემისფეროების ქვეშ მდებარეობს", "მისი ლათინური სახელია Cerebellum", "სახელწოდება პირდაპირ ნიშნავს „პატარა ტვინს“"], words: { "ნათხემი": 1, "Cerebellum": 1, "cerebellum": 1 } },
+    { secret: "ბაიკალი", level: "რთული", question: "რომელია მსოფლიოში ყველაზე ღრმა ტბა?", hints: ["მისი მაქსიმალური სიღრმე დაახლოებით 1,642 მეტრია", "ციმბირში მდებარეობს", "დედამიწის ზედაპირული მტკნარი წყლის დაახლოებით მეხუთედს შეიცავს"], words: { "ბაიკალი": 1, "ბაიკალის ტბა": 1 } },
+    { secret: "სტაგფლაცია", level: "რთული", question: "რას ეწოდება ეკონომიკაში სიტუაცია, როდესაც ინფლაცია მაღალია, ხოლო ეკონომიკური ზრდა — შენელებული ან შეჩერებული?", hints: ["სიტყვა ორი ეკონომიკური ტერმინის შერწყმითაა მიღებული", "ხშირად ახლავს მაღალი უმუშევრობა", "1970-იანი წლების ნავთობის კრიზისის დროს გახდა ცნობილი"], words: { "სტაგფლაცია": 1 } },
+    { secret: "ფიოდორ დოსტოევსკი", level: "რთული", question: "ვინ დაწერა „დანაშაული და სასჯელი“?", hints: ["მისი მთავარი პერსონაჟი რასკოლნიკოვია", "მე-19 საუკუნის რუსი მწერალი და ფსიქოლოგიური რომანის ოსტატი", "ასევე დაწერა „იდიოტი“ და „ძმები კარამაზოვები“"], words: { "ფიოდორ დოსტოევსკი": 1, "დოსტოევსკი": 1 } },
+    { secret: "მინოტავრი", level: "რთული", question: "რა ჰქვია ბერძნულ მითოლოგიაში არსებას, რომელიც ნახევრად ადამიანია და ნახევრად ხარი, და კრეტის ლაბირინთში ცხოვრობდა?", hints: ["მეფე მინოსის ბრძანებით აგებულ ლაბირინთში იყო გამომწყვდეული", "მის დასამარცხებლად თეზევსს არიადნეს ძაფი დაეხმარა", "სახელი კრეტის მეფის სახელიდან და ბერძნული სიტყვა „ხარი“-დან მოდის"], words: { "მინოტავრი": 1 } },
+    { secret: "წყალბადი", level: "რთული", question: "რომელი ქიმიური ელემენტის ატომური ნომერია 1?", hints: ["სამყაროში ყველაზე გავრცელებული და მსუბუქი ელემენტია", "მისი სიმბოლოა H", "ვარსკვლავების, მათ შორის მზის, მთავარი საწვავია"], words: { "წყალბადი": 1, "H": 1, "h": 1 } },
+];
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 1, 2, 3 - მარტივი (არეული), 4..30 - რთული (არეული)
+        // მარტივი (არეული), საშუალო (არეული), რთული (არეული)
+function buildGameOrder() {
+    const allGames = [
+        ...easyGames,
+        ...mediumGames,
+        ...hardGames
+    ];
+    return shuffleArray(allGames);
+}
+
+        let games = buildGameOrder();
+        let currentGame = 0;
+        let guesses = [];
+        let hintIndex = 0;
+        let score = 0;
+        const MAX_TRIES = 3;
+        const scoreEl = document.getElementById('score');
+        let streak = 0;
+const streakEl = document.getElementById('streak-badge');
+
+function getMultiplier() {
+    if (streak >= 5) return 3; // 5+ ზედიზედ -> x3
+    if (streak >= 3) return 2; // 3-4 ზედიზედ -> x2
+    return 1;                  // 0-2 -> x1
+}
+
+let lives = 3;
+const livesEl = document.getElementById('lives-box');
+
+function updateLivesUI() {
+    if (!livesEl) return;
+    const fullHearts = '❤️'.repeat(Math.max(0, lives));
+    const emptyHearts = '🤍'.repeat(Math.max(0, 3 - lives));
+    livesEl.innerText = fullHearts + emptyHearts;
+}
+
+function loseLife() {
+    lives--;
+    updateLivesUI();
+    streak = 0;
+    updateStreakUI();
+
+    if (lives <= 0) {
+        showEndDoors();
+        return true;
+    }
+    return false;
+}
+ 
+function updateStreakUI() {
+    if (!streakEl) return;
+    if (streak >= 2) {
+        const mult = getMultiplier();
+        streakEl.style.display = 'inline-block';
+        streakEl.innerText = mult > 1 ? `🔥 ${streak} (x${mult})` : `🔥 ${streak}`;
+    } else {
+        streakEl.style.display = 'none';
+    }
+}
+
+        let timeLeft = 40;
+let timerInterval = null;
+const timerEl = document.getElementById('timer');
+
+function getTimeForLevel(level) {
+    if (level === 'მარტივი') return 40;   // 40 წამი
+    if (level === 'საშუალო') return 60;   // 1 წუთი
+    return 120;                           // 2 წუთი (რთული)
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    const currentLevel = games[currentGame].level;
+    timeLeft = getTimeForLevel(currentLevel);
+    updateTimerUI();
+    if (gateOverlay && !gateOverlay.classList.contains('hidden')) return;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+   if (timeLeft <= 0) {
+            stopTimer();
+            won = true;
+            msg.style.color = '#ff6b6b';
+            msg.innerText = `⏰ დრო ამოიწურა! სწორი პასუხი იყო: ${games[currentGame].secret}`;
+            const isGameOver = loseLife();
+        if (!isGameOver) {
+            if (nextRoundTimeout) clearTimeout(nextRoundTimeout);
+            nextRoundTimeout = setTimeout(() => {
+                currentGame++;
+                if (currentGame >= games.length) {
+                    showEndDoors();
+                } else {
+                    loadRound();
+                }
+            }, 2000);
+        }
+    }
+}, 1000);
+}
+function stopTimer() {
+    clearInterval(timerInterval);
+}
+
+function updateTimerUI() {
+    if (!timerEl) return;
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    timerEl.innerText = `⏱️ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+    if (timeLeft <= 5) {
+        timerEl.classList.add('timer-danger');
+    } else {
+        timerEl.classList.remove('timer-danger');
+    }
+}
+
+        const input = document.getElementById('word-input');
+        const msg = document.getElementById('message');
+        const list = document.getElementById('guesses-list');
+        const triesEl = document.getElementById('tries');
+        const infoEl = document.getElementById('game-info');
+        const questionEl = document.getElementById('question-text');
+        const diffBadge = document.getElementById('diff-badge');
+
+        input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitWord();
+});
+let nextRoundTimeout = null;
+        function loadRound() {
+            const game = games[currentGame];
+            guesses = [];
+            hintIndex = 0;
+            won = false;
+            triesEl.innerText = '0';
+            msg.innerText = '';
+            infoEl.innerText = `რაუნდი ${currentGame + 1} / ${games.length}`;
+            questionEl.innerText = game.question;
+
+            diffBadge.innerText = game.level;
+            diffBadge.className = 'difficulty-badge ' + (game.level === 'მარტივი' ? 'diff-easy' : (game.level === 'საშუალო' ? 'diff-medium' : 'diff-hard'));
+
+            render();
+            input.focus();
+            startTimer();
+            if (nextRoundTimeout) {
+        clearTimeout(nextRoundTimeout);
+        nextRoundTimeout = null;
+    }
+        }
+
+// ქართული ბრუნვის ნიშნების და თანდებულების მარტივი ჩამოჭრა
+        function normalizeWord(word) {
+            return word
+                .trim()
+                .toLowerCase()
+                .replace(/(იდან|იდანაც|ისგან|ამდე|მდე|ზე|ში|ით|ის|მა|ს|საც|თან|თვის)$/, '');
+        }
+
+        function getScore(rawWord) {
+            const game = games[currentGame];
+            const word = rawWord.trim().toLowerCase();
+            const secret = game.secret.toLowerCase();
+
+            // თუ ჩაწერილი სიტყვა შეიცავს საიდუმლო სიტყვას (მაგ: "ზღვაზე" შეიცავს "ზღვა"-ს)
+            if (word === secret || word.includes(secret) || (word.length >= 3 && secret.includes(word))) {
+                return 1;
+            }
+
+            // ბაზაში არსებული სიტყვების შემოწმება
+            if (game.words) {
+        if (game.words[word]) return game.words[word];
+        for (const [key, rank] of Object.entries(game.words)) {
+            const k = key.toLowerCase();
+            if (word.includes(k) || (word.length >= 3 && k.includes(word))) {
+                return rank;
+            }
+        }
+    }
+
+            // უცნობი სიტყვა
+            let hash = 0;
+            for (let i = 0; i < word.length; i++) {
+                hash = (hash * 31 + word.charCodeAt(i)) % 3000;
+            }
+            return 1600 + hash;
+        }
+
+        function submitWord() {
+            if (won) return;
+            const word = input.value.trim().toLowerCase();
+            input.value = '';
+            if (!word) return;
+
+            if (guesses.some(g => g.word === word)) {
+                msg.style.color = '#ffd966';
+                msg.innerText = `"${word}" უკვე სცადე!`;
+                return;
+            }
+            // ვამოწმებთ, რომ მხოლოდ ქართული ასოები (და საჭიროების შემთხვევაში გამოტოვება) ეწეროს
+            if (!/^[ა-ჰ0-9a-z\s]+$/.test(word)) {
+                msg.style.color = '#ff6b6b';
+                msg.innerText = '⚠️ გთხოვ, წერე მხოლოდ ქართული ასოებით!';
+                return;
+            }
+            const rank = getScore(word);
+            guesses.push({ word, rank });
+            guesses.sort((a, b) => a.rank - b.rank);
+            triesEl.innerText = guesses.length;
+
+            if (rank===1) {
+                quizSfx.correct();
+                won = true;
+                stopTimer();
+                streak++;
+                const mult = getMultiplier();
+                score += 5 * mult;
+                updateStreakUI();
+                scoreEl.innerText = score;
+                saveScoreToLB(score);
+                msg.style.color = '#7fff52';
+                msg.innerText = `🎉 გილოცავ! გამოიცანი "${games[currentGame].secret}" (+5 ქულა)!`;
+                    
+                if (streak % 3 === 0 && lives < 3) {
+    lives++;
+    updateLivesUI();
+    msg.innerText += ' | ❤️ +1 სიცოცხლე (3 streak)!';
+} 
+if (score === 25) {
+            const name = sessionStorage.getItem('playerName') || 'მოთამაშე';
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = `🏆 ყოჩაღ, ${name}! 25 ქულა დააგროვე!`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 25);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        } // <--- ხურავს if (score === 25)-ს
+
+    } else if (guesses.length >= MAX_TRIES) { // <--- ეს უნდა ებმოდეს if (rank === 1)-ს!
+        quizSfx.wrong();
+        won = true;
+        stopTimer();
+        msg.style.color = '#ff6b6b';
+        msg.innerText = `❌ ცდები ამოიწურა! სწორი პასუხი იყო: ${games[currentGame].secret}`;
+        const isGameOver = loseLife();
+        if (!isGameOver) {
+            if (nextRoundTimeout) clearTimeout(nextRoundTimeout);
+            nextRoundTimeout = setTimeout(() => {
+                nextGame();
+            }, 2000);
+        }
+    } else {
+        const left = MAX_TRIES - guesses.length;
+        msg.style.color = '#ffd966';
+        msg.innerText = (rank <= 300 ? '🔥 ძალიან ახლოს ხარ!' : (rank <= 1500 ? '👍 კარგი მცდელობაა!' : '❄️ შორს ხარ!')) + ` (რანგი: ${rank} | დაგრჩა ${left} ცდა)`;
+    }
+
+    render();
+}
+
+        function render() {
+            list.innerHTML = '';
+            guesses.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                const color = g.rank <= 300 ? 'green' : (g.rank <= 1500 ? 'yellow' : 'red');
+                const width = Math.max(8, Math.min(100, Math.round(100 - (Math.log10(g.rank) / 3.7) * 90)));
+                div.innerHTML = `<div class="bar ${color}" style="width:${width}%"></div><span>${g.word}</span><span>${g.rank}</span>`;
+                list.appendChild(div);
+            });
+        }
+
+        function giveHint() {
+            const hints = games[currentGame].hints;
+            if (hintIndex < hints.length) {
+                msg.style.color = '#66e0ff';
+                msg.innerText = `💡 მინიშნება ${hintIndex + 1}: ${hints[hintIndex]}`;
+                hintIndex++;
+            } else {
+                msg.style.color = '#cccccc';
+                msg.innerText = 'ყველა მინიშნება უკვე ნახე!';
+            }
+        }
+
+        function nextGame() {
+    if (!won) {
+        msg.style.color = '#ff6b6b';
+        msg.innerText = '⚠️ ბიძი მგონია ჩქარობ, ჯერ სწორი პასუხი დაიდოს !!';
+        return;
+    }
+    currentGame++;
+    if (currentGame >= games.length) {
+        showEndDoors();
+        return;
+    }
+    loadRound();
+        }        
+
+loadRound();
+</script>
+</body>
+</html>
