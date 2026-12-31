@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ქართული ანაგრამა</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top center, #1e1b4b 0%, #0f1423 55%, #090c15 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ღამის ცისა და მთების ფონი */
+    .night-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .moon {
+      position: absolute;
+      top: 40px;
+      right: 8%;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      box-shadow: -14px 10px 0 0 #e2e8f0;
+      opacity: 0.75;
+    }
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 35% 12%, #cbd5e1, transparent),
+        radial-gradient(2px 2px at 60% 18%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 80% 30%, #94a3b8, transparent),
+        radial-gradient(1.5px 1.5px at 22% 45%, #e2e8f0, transparent),
+        radial-gradient(2px 2px at 72% 48%, #fff, transparent);
+      opacity: 0.5;
+    }
+    .mountains {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 22vh;
+    }
+    .mountains svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ზედა „← მთავარი“ ღილაკი */
+    a.back-fixed {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 44px) + 12px);
+      left: 16px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    a.back-fixed:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* მთავარი Glassmorphism ბარათი */
+    .game-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 20, 35, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    /* ტაიმერი */
+    .timer-box {
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 15px;
+      transition: all 0.25s ease;
+    }
+    .timer-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+      animation: pulse 0.6s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* კატეგორიისა და ქულის ბლოკი */
+    .info-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .category-badge {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .score-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* არეული ასოების ფილები */
+    .tiles-wrap {
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+    }
+    .letter-tile {
+      width: 44px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.3), rgba(49, 46, 129, 0.45));
+      border: 1.5px solid rgba(165, 180, 252, 0.4);
+      border-radius: 12px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+    .tiles-wrap.pop .letter-tile {
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* გახსნილი მინიშნების ველი */
+    #hintBox {
+      min-height: 22px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fcd34d;
+      letter-spacing: 3px;
+      text-align: center;
+    }
+    #hintBox:empty { display: none; }
+
+    /* ჩასაწერი ველი და ღილაკი */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background: rgba(15, 18, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 5px 5px 5px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .controls:focus-within {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    #answer {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    #answer::placeholder {
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover { opacity: 0.92; }
+    .btn-submit:active { transform: scale(0.97); }
+
+    /* ქვედა მოქმედების ღილაკები */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-sec {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-sec:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-skip {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    #msg {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    #msg:empty { display: none; }
+
+    #restart {
+      display: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #ecfdf5;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #restart:hover { background: rgba(16, 185, 129, 0.32); }
+
+    /* შერხევის ანიმაცია შეცდომაზე */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
+    /* მობილური ვერსია */
+    @media (max-width: 480px) {
+      body {
+        justify-content: flex-start;
+        padding-top: calc(env(safe-area-inset-top, 44px) + 64px);
+      }
+      .game-card {
+        padding: 20px 14px;
+        border-radius: 18px;
+      }
+      .letter-tile {
+        width: 38px;
+        height: 42px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+      }
+      .btn-sec { font-size: 13px; padding: 10px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ღამის ცისა და მთების ფონი -->
+  <div class="night-bg">
+    <div class="moon"></div>
+    <div class="stars"></div>
+    <div class="mountains">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1a1736" d="M0,260 L180,140 L340,230 L520,170 L760,250 L980,150 L1180,220 L1440,160 L1440,320 L0,320 Z"></path>
+        <path fill="#121028" d="M0,290 L220,200 L420,280 L680,210 L890,275 L1120,195 L1440,260 L1440,320 L0,320 Z"></path>
+        <path fill="#0b0c18" d="M0,305 L300,245 L580,310 L820,255 L1080,300 L1440,270 L1440,320 L0,320 Z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <a href="index.html" class="back-fixed">← მთავარი</a>
+
+  <div class="game-card" id="gameCard">
+    <div class="card-header">
+      <div class="card-title">🔀 ანაგრამა</div>
+      <div class="timer-box" id="timer">⏱️ <span id="time">60</span>წ</div>
+    </div>
+
+    <div class="info-row">
+      <div class="category-badge" id="categoryBadge">კატეგორია: ...</div>
+      <div class="score-pill">ქულა: <span id="score">0</span></div>
+    </div>
+
+    <div class="tiles-wrap" id="tilesWrap"></div>
+
+    <div id="hintBox"></div>
+
+    <div class="controls">
+      <input id="answer" placeholder="ჩაწერე სწორი სიტყვა..." autocomplete="off" autofocus />
+      <button class="btn-submit" onclick="check()">შემოწმება</button>
+    </div>
+
+    <div class="action-grid">
+      <button class="btn-sec" onclick="shuffleCurrent()">🔀 არევა</button>
+      <button class="btn-sec" onclick="giveHint()">💡 მინიშნება</button>
+      <button class="btn-sec btn-skip" onclick="nextWord()">⏭️ შემდეგი</button>
+    </div>
+
+    <div id="msg"></div>
+    <button id="restart" onclick="startGame()">🔄 ახლიდან დაწყება</button>
+  </div>
+
+  <script>
+    // ===== გამდიდრებული ქართული სიტყვების ბაზა (შენი სიტყვები + 70+ ახალი) =====
+    const WORD_BANK = [
+      // შენი საწყისი სიტყვები
+      { word: "შხარა", cat: "მთა" },
+      { word: "თბილისი", cat: "ქალაქი" },
+      { word: "ბათუმი", cat: "ქალაქი" },
+      { word: "ქუთაისი", cat: "ქალაქი" },
+      { word: "რიონი", cat: "მდინარე" },
+      { word: "ალაზანი", cat: "მდინარე" },
+      { word: "ხინკალი", cat: "კერძი" },
+      { word: "ხაჭაპური", cat: "კერძი" },
+      { word: "მწვადი", cat: "კერძი" },
+      { word: "ტვინი", cat: "ანატომია" },
+      { word: "ღამურა", cat: "ცხოველი" },
+      { word: "ვატიკანი", cat: "ქვეყანა" },
+
+      // ცხოველები და ბუნება
+      { word: "მგელი", cat: "ცხოველი" },
+      { word: "ირემი", cat: "ცხოველი" },
+      { word: "დათვი", cat: "ცხოველი" },
+      { word: "არწივი", cat: "ფრინველი" },
+      { word: "ვეფხვი", cat: "ცხოველი" },
+      { word: "ჟირაფი", cat: "ცხოველი" },
+      { word: "მერცხალი", cat: "ფრინველი" },
+      { word: "კურდღელი", cat: "ცხოველი" },
+      { word: "სპილო", cat: "ცხოველი" },
+      { word: "ზღარბი", cat: "ცხოველი" },
+      { word: "მელია", cat: "ცხოველი" },
+      { word: "დელფინი", cat: "ცხოველი" },
+      { word: "თოვლი", cat: "ბუნება" },
+      { word: "წვიმა", cat: "ბუნება" },
+      { word: "ნისლი", cat: "ბუნება" },
+      { word: "ქარიშხალი", cat: "ბუნება" },
+      { word: "მდინარე", cat: "ბუნება" },
+      { word: "ვულკანი", cat: "ბუნება" },
+      { word: "უდაბნო", cat: "ბუნება" },
+      { word: "ჩანჩქერი", cat: "ბუნება" },
+      { word: "მთვარე", cat: "კოსმოსი" },
+      { word: "ვარსკვლავი", cat: "კოსმოსი" },
+      { word: "ლომი", cat: "ცხოველი" },
+      { word: "ბეღურა", cat: "ფრინველი" },
+      { word: "ზღვა", cat: "ბუნება" },
+      { word: "მზე", cat: "კოსმოსი" },
+      { word: "ყინული", cat: "ბუნება" },
+
+      // ხილი და საჭმელი
+      { word: "ვაშლი", cat: "ხილი" },
+      { word: "ატამი", cat: "ხილი" },
+      { word: "მსხალი", cat: "ხილი" },
+      { word: "საზამთრო", cat: "ხილი" },
+      { word: "ბროწეული", cat: "ხილი" },
+      { word: "ყურძენი", cat: "ხილი" },
+      { word: "მარწყვი", cat: "ხილი" },
+      { word: "ალუბალი", cat: "ხილი" },
+      { word: "ლეღვი", cat: "ხილი" },
+      { word: "ლობიანი", cat: "კერძი" },
+      { word: "შოკოლადი", cat: "ტკბილეული" },
+      { word: "ნაყინი", cat: "ტკბილეული" },
+      { word: "ყველი", cat: "პროდუქტი" },
+      { word: "თაფლი", cat: "პროდუქტი" },
+      { word: "კივი", cat: "ხილი" },
+      { word: "ბანანი", cat: "ხილი" },
+      { word: "საცივი", cat: "კერძი" },
+      { word: "კარაქი", cat: "პროდუქტი" },
+      { word: "ტორტი", cat: "ტკბილეული" },
+
+      // სახლი და ნივთები
+      { word: "სავარძელი", cat: "ავეჯი" },
+      { word: "სარკე", cat: "ნივთი" },
+      { word: "ფანჯარა", cat: "სახლი" },
+      { word: "ბალიში", cat: "ნივთი" },
+      { word: "საათი", cat: "ნივთი" },
+      { word: "კალამი", cat: "ნივთი" },
+      { word: "წიგნი", cat: "ნივთი" },
+      { word: "რვეული", cat: "ნივთი" },
+      { word: "კოვზი", cat: "ჭურჭელი" },
+      { word: "ჩანგალი", cat: "ჭურჭელი" },
+      { word: "თეფში", cat: "ჭურჭელი" },
+      { word: "სანთელი", cat: "ნივთი" },
+      { word: "გასაღები", cat: "ნივთი" },
+      { word: "ჩანთა", cat: "ნივთი" },
+      { word: "ქოლგა", cat: "ნივთი" },
+      { word: "გიტარა", cat: "ინსტრუმენტი" },
+      { word: "ფანდური", cat: "ინსტრუმენტი" },
+      { word: "მაგიდა", cat: "ავეჯი" },
+      { word: "დივანი", cat: "ავეჯი" },
+      { word: "ჭიქა", cat: "ჭურჭელი" },
+      { word: "საწოლი", cat: "ავეჯი" },
+      { word: "სარკმელი", cat: "სახლი" },
+
+      // ქალაქები და გეოგრაფია
+      { word: "თელავი", cat: "ქალაქი" },
+      { word: "ზუგდიდი", cat: "ქალაქი" },
+      { word: "რუსთავი", cat: "ქალაქი" },
+      { word: "ბორჯომი", cat: "ქალაქი" },
+      { word: "მესტია", cat: "დაბა" },
+      { word: "სიღნაღი", cat: "ქალაქი" },
+      { word: "კავკასიონი", cat: "მთები" },
+      { word: "საქართველო", cat: "ქვეყანა" },
+      { word: "მტკვარი", cat: "მდინარე" },
+      { word: "სვანეთი", cat: "კუთხე" },
+      { word: "კახეთი", cat: "კუთხე" },
+      { word: "იმერეთი", cat: "კუთხე" },
+      { word: "გორი", cat: "ქალაქი" },
+      { word: "ფოთი", cat: "ქალაქი" },
+      { word: "რაჭა", cat: "კუთხე" },
+      { word: "გურია", cat: "კუთხე" },
+      { word: "არაგვი", cat: "მდინარე" },
+
+      // სხვა / ანატომია (+5)
+      { word: "გული", cat: "ანატომია" },
+      { word: "თვალი", cat: "ანატომია" },
+      { word: "ხელი", cat: "ანატომია" },
+      { word: "მხარი", cat: "ანატომია" },
+      { word: "ფილტვი", cat: "ანატომია" },
+
+    ];
+
+    // ===== ხმოვანი ეფექტები (დაკავშირებულია 'game_sound'-თან) =====
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freqStart, freqEnd, duration, type = "sine", vol = 0.08, delay = 0) {
+      if (localStorage.getItem("game_sound") === "off") return;
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + delay;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, t);
+      if (freqEnd !== freqStart) osc.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    }
+
+    const sfx = {
+      shuffle: () => {
+        playTone(400, 620, 0.06, "triangle", 0.05, 0);
+        playTone(520, 740, 0.06, "triangle", 0.05, 0.05);
+      },
+      hint: () => {
+        playTone(880, 1174, 0.14, "sine", 0.07, 0);
+      },
+      correct: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, f, 0.18, "triangle", 0.09, i * 0.07));
+      },
+      wrong: () => {
+        playTone(210, 140, 0.22, "sawtooth", 0.06, 0);
+      },
+      timeout: () => {
+        playTone(300, 150, 0.35, "triangle", 0.08, 0);
+      }
+    };
+
+    // ===== თამაშის ცვლადები =====
+    let deck = [], currentItem = null, scrambledLetters = [];
+    let score = 0, timeLeft = 60, timer = null, active = true, revealedHints = 0;
+
+    const tilesWrap = document.getElementById("tilesWrap");
+    const categoryBadge = document.getElementById("categoryBadge");
+    const hintBox = document.getElementById("hintBox");
+    const answerEl = document.getElementById("answer");
+    const msgEl = document.getElementById("msg");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const timerBox = document.getElementById("timer");
+    const restartBtn = document.getElementById("restart");
+    const gameCard = document.getElementById("gameCard");
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function scrambleWord(word) {
+      let arr = word.split("");
+      let tries = 0;
+      do {
+        arr = shuffleArray(arr);
+        tries++;
+      } while (arr.join("") === word && tries < 10);
+      return arr;
+    }
+
+    function renderTiles() {
+      tilesWrap.innerHTML = "";
+      scrambledLetters.forEach(ch => {
+        const div = document.createElement("div");
+        div.className = "letter-tile";
+        div.textContent = ch;
+        tilesWrap.appendChild(div);
+      });
+      if (localStorage.getItem("game_anim") !== "off") {
+        tilesWrap.classList.remove("pop");
+        void tilesWrap.offsetWidth;
+        tilesWrap.classList.add("pop");
+      }
+    }
+
+    function updateTimerUI() {
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 10) {
+        timerBox.classList.add("timer-danger");
+      } else {
+        timerBox.classList.remove("timer-danger");
+      }
+    }
+
+    function nextWord() {
+      if (!active) return;
+      if (deck.length === 0) deck = shuffleArray(WORD_BANK);
+      currentItem = deck.pop();
+      scrambledLetters = scrambleWord(currentItem.word);
+      revealedHints = 0;
+      timeLeft = 60;
+
+      categoryBadge.textContent = `კატეგორია: ${currentItem.cat}`;
+      hintBox.textContent = "";
+      answerEl.value = "";
+      renderTiles();
+      answerEl.focus();
+    }
+
+    function shuffleCurrent() {
+      if (!active || !currentItem) return;
+      scrambledLetters = shuffleArray(currentItem.word);
+      sfx.shuffle();
+      renderTiles();
+    }
+
+    function giveHint() {
+      if (!active || !currentItem) return;
+      const w = currentItem.word;
+      if (revealedHints >= 2 || revealedHints >= w.length - 1) {
+        msgEl.style.color = "#fde68a";
+        msgEl.textContent = "💡 ამ სიტყვაზე 2 მინიშნება უკვე გამოიყენე!";
+        return;
+      }
+      revealedHints++;
+      sfx.hint();
+      let display = "";
+      for (let i = 0; i < w.length; i++) {
+        display += i < revealedHints ? w[i] + " " : "_ ";
+      }
+      hintBox.textContent = display.trim();
+      answerEl.focus();
+    }
+
+    function triggerShake() {
+      if (localStorage.getItem("game_anim") === "off") return;
+      gameCard.classList.remove("shake");
+      void gameCard.offsetWidth;
+      gameCard.classList.add("shake");
+    }
+
+    function startGame() {
+      deck = shuffleArray(WORD_BANK);
+      score = 0; timeLeft = 60; active = true;
+      scoreEl.textContent = score;
+      updateTimerUI();
+      msgEl.textContent = "";
+      restartBtn.style.display = "none";
+      answerEl.disabled = false;
+      nextWord();
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          active = false;
+          sfx.timeout();
+          answerEl.disabled = true;
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = `⏰ დრო ამოიწურა! სწორი იყო: ${currentItem.word}`;
+          restartBtn.style.display = "block";
+        }
+      }, 1000);
+    }
+
+    function check() {
+      if (!active || !currentItem) return;
+      const val = answerEl.value.trim();
+      if (!val) return;
+
+      if (val === currentItem.word) {
+        score++;
+        timeLeft += 5;
+        sfx.correct();
+        scoreEl.textContent = score;
+        updateTimerUI();
+        msgEl.style.color = "#6ee7b7";
+        msgEl.textContent = "სწორია! +5 წამი ✅";
+        nextWord();
+      } else {
+        sfx.wrong();
+        triggerShake();
+        msgEl.style.color = "#fca5a5";
+        msgEl.textContent = "სცადე კიდევ ერთხელ ❌";
+        answerEl.value = "";
+        answerEl.focus();
+      }
+    }
+
+    answerEl.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    startGame();
+  </script>
+</body>
+</html>
