@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="თამაშები" />
+  <link rel="apple-touch-icon" href="icon.webp" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>თამაშების კრებული</title>
+  <style>
+
+    /* მოდალის სწორი ცენტრირება და ლამაზი სტილი */
+.info-modal-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  width: 90%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #131826;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 24px 20px;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  text-align: center;
+}
+
+.info-modal-content h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.info-modal-content > p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.info-modal-content .info-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.info-modal-content .info-box h3 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: #818cf8;
+}
+
+.info-modal-content .info-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.info-modal-content .info-box li {
+  margin-bottom: 6px;
+}
+
+.info-modal-content .version-text {
+  font-size: 12px;
+  color: #64748b;
+  margin: 12px 0;
+}
+
+.info-modal-content button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+    /* ბარათებს შორის ერთნაირი დაშორება */
+.anagram-card,
+.hangman-card {
+  margin-top: 24px;
+}
+
+/* ჩამოხრჩობანას შიდა განლაგება (ანაგრამასავით სწორად რომ გადანაწილდეს) */
+.hangman-card .top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.hangman-card h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hangman-card p {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  max-width: 72%;
+}
+
+.hangman-card .bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+    /* ===== ჩამოხრჩობანას ბარათი (ცისფერი სტილი) ===== */
+.hangman-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(3, 105, 161, 0.42) 0%, rgba(12, 74, 110, 0.28) 55%, rgba(15, 23, 42, 0.9) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 22px;
+  padding: 24px 26px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #f8fafc;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.hangman-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(125, 211, 252, 0.75);
+}
+.hangman-badge-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+    /* ===== ანაგრამის ბარათი (ქარვისფერი / ნარინჯისფერი სტილი) ===== */
+.anagram-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.42) 0%, rgba(120, 53, 15, 0.28) 55%, rgba(15, 23, 42, 0.9) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 22px;
+  padding: 24px 26px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #f8fafc;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.anagram-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow: 0 22px 48px rgba(245, 158, 11, 0.18);
+}
+
+.anagram-card .top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.anagram-badge-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.anagram-badge-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.anagram-card h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.anagram-card p {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  max-width: 72%;
+}
+
+.anagram-card .bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.anagram-sub {
+  color: #fbbf24;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.anagram-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+.anagram-card:hover .anagram-play-btn {
+  transform: scale(1.04);
+}
+
+/* ფონზე დიდი გამჭვირვალე იკონი */
+.anagram-bg-icon {
+  position: absolute;
+  right: 28px;
+  bottom: 12px;
+  font-size: 86px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 1;
+}
+
+    #lbModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#lbModal.show {
+  display: flex;
+}
+.lb-box {
+  background: #161b2a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.lb-box h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+#lbList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+#lbList li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.lb-close {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: #6366f1;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-hover: #1a243d;
+      --border: rgba(255, 255, 255, 0.07);
+      --text: #f8fafc;
+      --muted: #8b9bb4;
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 90px; /* ადგილი ქვედა მენიუსთვის */
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      padding: 20px 16px;
+    }
+
+    /* 1. ზედა App Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+
+    .brand-text {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    /* 2. სექციის სათაური */
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* 3. მთავარი ბარათი (Hero - ვიქტორინა) */
+    .hero-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 60%, #131b2e 100%);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 26px;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-card::after {
+      content: "🧠";
+      position: absolute;
+      right: -10px;
+      bottom: -15px;
+      font-size: 110px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .hero-card:active {
+      transform: scale(0.98);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      max-width: 420px;
+      margin-bottom: 18px;
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-meta {
+      font-size: 12px;
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .play-btn {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 4. სხვა თამაშების ბადე */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mini-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .mini-card:active {
+      transform: scale(0.96);
+    }
+
+    .mini-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .ic-wordle { background: rgba(16, 185, 129, 0.16); }
+    .ic-anagram { background: rgba(245, 158, 11, 0.16); }
+    .ic-search { background: rgba(56, 189, 248, 0.16); }
+
+    .mini-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .mini-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .mini-tag {
+      margin-top: auto;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* 5. ქვედა ნავიგაციის პანელი (მობილური App სტილი) */
+      .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      background: rgba(19, 27, 46, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(99, 102, 241, 0.2);
+    }
+    /* მობილურზე: 3-სვეტიანი ბადე გადადის 1-სვეტიან ჰორიზონტალურ ბარათებზე */
+    @media (max-width: 600px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .mini-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 14px;
+      }
+
+      .mini-body {
+        flex: 1;
+      }
+
+      .mini-tag {
+        margin-top: 0;
+      }
+    }
+
+    #infoModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#infoModal.show {
+  display: flex;
+}
+.info-box {
+  background: #161b2a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  text-align: left;
+}
+.info-box h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  text-align: center;
+}
+.info-desc {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.info-section {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.info-section h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #a5b4fc;
+}
+.info-section ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+.info-soon {
+  margin: 0;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+.info-footer {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  margin: 12px 0;
+}
+/* ===== აქტიური თამაშების ერთნაირი დიდი ბარათები ===== */
+.active-games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.hero-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  color: #f8fafc;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ფერადი გრადიენტები თითოეული თამაშისთვის */
+.hero-quiz {
+  background: linear-gradient(135deg, rgba(67, 56, 202, 0.45), rgba(30, 27, 75, 0.85));
+}
+
+.hero-wordle {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(15, 35, 32, 0.88));
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.badge-info {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(15, 20, 35, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fcd34d;
+}
+
+.hero-body h2 {
+  margin: 0 0 6px 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.hero-body p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  max-width: 480px;
+}
+
+.hero-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.hero-meta {
+  font-size: 14px;
+  font-weight: 600;
+  color: #a5b4fc;
+}
+
+.hero-wordle .hero-meta {
+  color: #6ee7b7;
+}
+
+.btn-play {
+  background: #ffffff;
+  color: #0f1423;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 520px) {
+  .hero-card { padding: 18px; }
+  .hero-body h2 { font-size: 23px; }
+  .hero-footer { flex-wrap: wrap; gap: 10px; }
+}
+  </style>
+</head>
+<body>
+  
+</script>
+<!-- პარამეტრების ფანჯარა -->
+<div id="settingsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#161b2a; border:1px solid rgba(255,255,255,0.12); border-radius:16px; width:100%; max-width:340px; padding:20px; color:#fff; font-family:inherit; box-shadow:0 12px 30px rgba(0,0,0,0.5);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px;">⚙️ პარამეტრები</h3>
+      <button id="closeSettings" style="background:none; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+      <span>🔊 ხმის ეფექტები</span>
+      <input type="checkbox" id="soundToggle" checked style="width:18px; height:18px; cursor:pointer;">
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+      <span>✨ ანიმაციები</span>
+      <input type="checkbox" id="animToggle" checked style="width:18px; height:18px; cursor:pointer;">
+    </div>
+
+    <button id="resetStatsBtn" style="margin-top:16px; width:100%; padding:10px; border-radius:10px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#fca5a5; font-size:14px; font-weight:600; cursor:pointer;">
+      🗑️ ლოკალური ქულების გასუფთავება
+    </button>
+  </div>
+</div>
+
+  <div class="app-shell">
+    <!-- ზედა App Bar -->
+      <header class="top-bar">
+  <div class="brand">
+    <div class="brand-logo">🎮</div>
+    <div>
+      <div class="brand-text">ქართული თამაშები</div>
+      <div class="brand-sub">ცოდნისა და სისწრაფის პორტალი</div>
+    </div>
+  </div>
+  <button class="score-pill" id="settingsBtn" style="cursor:pointer; border:none;">⚙️ პარამეტრები</button>
+</header>
+    </header>
+<div class="section-label">აქტიური თამაშები</div>
+<div class="active-games-list">
+
+  <!-- ვიქტორინა -->
+  <a href="quiz.html" class="hero-card hero-quiz">
+    <div class="hero-top">
+      <span class="badge-active">• აქტიური</span>
+      <span class="badge-info">🏆 130 კითხვა</span>
+    </div>
+    <div class="hero-body">
+      <h2>ვიქტორინა</h2>
+      <p>კითხვა-პასუხი გეოგრაფიაზე, კინოსა და ზოგად ცოდნაზე, 3-3 მინიშნებითა და ლიდერბორდით.</p>
+    </div>
+    <div class="hero-footer">
+      <span class="hero-meta">მაქს. 650 ქულა</span>
+      <span class="btn-play">თამაში ▶</span>
+    </div>
+  </a>
+
+  <!-- Wordle (უკვე ზუსტად ვიქტორინის სტილში!) -->
+  <a href="wordle.html" class="hero-card hero-wordle">
+    <div class="hero-top">
+      <span class="badge-active">• აქტიური</span>
+      <span class="badge-info">🟩 5-ასოიანი სიტყვები</span>
+    </div>
+    <div class="hero-body">
+      <h2>Wordle</h2>
+      <p>გამოიცანი საიდუმლო 5-ასოიანი ქართული სიტყვა 6 ცდაში, სტატისტიკითა და სერიებით.</p>
+    </div>
+    <div class="hero-footer">
+      <span class="hero-meta">6 ცდა თითო სიტყვაზე</span>
+      <span class="btn-play">თამაში ▶</span>
+    </div>
+  </a>
+
+</div>
+    
+      <a href="anagram.html" class="anagram-card">
+  <div class="top-row">
+    <span class="anagram-badge-active">• აქტიური</span>
+    <span class="anagram-badge-info">⏱️ 60 წამი • +5წმ</span>
+  </div>
+
+  <h2>ანაგრამა</h2>
+  <p>დაალაგე არეული ასოები და გამოიცანი ქართული სიტყვა, მინიშნებებითა და 100-მდე სიტყვით.</p>
+
+  <div class="bottom-row">
+    <span class="anagram-sub">2 მინიშნება თითო სიტყვაზე</span>
+    <span class="anagram-play-btn">თამაში ▶</span>
+  </div>
+
+  <div class="anagram-bg-icon">🔀</div>
+</a>
+
+      <a href="hangman.html" class="hangman-card">
+  <div class="top-row">
+    <span class="hangman-badge-active">• აქტიური</span>
+    <span class="anagram-badge-info">🪢 6 ცდა</span>
+  </div>
+
+  <h2>ჩამოხრჩობანა</h2>
+  <p>გამოიცანი დაფარული ქართული სიტყვა ასო-ასო, კატეგორიისა და მინიშნების დახმარებით.</p>
+
+  <div class="bottom-row">
+    <span style="color:#7dd3fc; font-size:14px; font-weight:700;">სრული ქართული კლავიატურა</span>
+    <span class="anagram-play-btn">თამაში ▶</span>
+  </div>
+
+  <div class="anagram-bg-icon">🪢</div>
+</a>
+    </section>
+  </div>
+
+  <!-- ლიდერბორდის ფანჯარა -->
+<div id="lbModal">
+  <div class="lb-box">
+    <h2>🏆 ტოპ 10 მოთამაშე</h2>
+    <ul id="lbList"><li>იტვირთება...</li></ul>
+    <button class="lb-close" onclick="closeLeaderboard()">დახურვა</button>
+  </div>
+</div>
+
+<!-- ინფოს ფანჯარა -->
+<div id="infoModal">
+  <div class="info-modal-content">
+  <h2>ℹ️ ქართული თამაშების შესახებ</h2>
+  <p>
+    ცოდნისა და სისწრაფის ქართული ონლაინ პორტალი — გამოსცადე შენი თავი
+    4 განსხვავებულ თამაშში და მოხვდი საუკეთესო ათეულში!
+  </p>
+
+  <div class="info-box">
+    <h3>🎮 თამაშები და წესები</h3>
+    <ul>
+      <li><b>ვიქტორინა (Quiz):</b> 130 კითხვა გეოგრაფიაზე, კინოსა და ზოგად ცოდნაზე — 3-3 მინიშნებითა და ტოპ 10 ლიდერბორდით.</li>
+      <li><b>Wordle:</b> გამოიცანი საიდუმლო 5-ასოიანი ქართული სიტყვა 6 ცდაში, სტატისტიკითა და სერიებით.</li>
+      <li><b>ანაგრამა:</b> დაალაგე არეული ასოები 60 წამში (+5 წმ ბონუსი თითო გამოცნობილ სიტყვაზე) და გამოიყენე 2 მინიშნება.</li>
+      <li><b>ჩამოხრჩობანა:</b> გამოიცანი დაფარული ქართული სიტყვა ასო-ასო — 6 ცდა, 80 სიტყვა და 2 მინიშნება თითო რაუნდში.</li>
+    </ul>
+  </div>
+
+  <div class="info-box">
+    <h3>✨ ფუნქციები</h3>
+    <p style="margin: 0; font-size: 14px; color: #cbd5e1;">
+      ხმოვანი ეფექტები • ანიმაციები • მობილურზე მორგებული დიზაინი • ლიდერბორდი
+    </p>
+  </div>
+
+  <p class="version-text">ვერსია 1.1 • შექმნილია საქართველოში GE</p>
+    <button onclick="closeInfoModal()">დახურვა</button>
+  </div>
+</div>
+
+
+  <!-- ქვედა მენიუ -->
+  <nav class="bottom-nav">
+    <a href="#" class="nav-item active">
+      <span>🏠</span>
+      მთავარი
+    </a>
+    <button class="nav-item active" id="navLbBtn" onclick="openLeaderboard()">
+      <span>🏆</span>
+      ლიდერბორდი
+    </button>
+    <button class="nav-item active" id="navInfoBtn" onclick="openInfoModal()">
+      <span>ℹ️</span>
+      ინფო
+    </button>
+  </nav>
+  <div id="settingsModal"> </div>
+<script>
+  function openInfoModal() {
+  document.getElementById("infoModal").style.display = "flex";
+}
+
+function closeInfoModal() {
+  document.getElementById("infoModal").style.display = "none";
+}
+
+// ფანჯრის გარეთ დაჭერით დახურვა
+document.getElementById('infoModal').addEventListener('click', (e) => {
+  if (e.target.id === 'infoModal') closeInfoModal();
+});
+
+const DB_URL = 'https://konteksto-ka-default-rtdb.europe-west1.firebasedatabase.app/leaderboard';
+
+async function openLeaderboard() {
+  const modal = document.getElementById('lbModal');
+  const list = document.getElementById('lbList');
+  modal.classList.add('show');
+  list.innerHTML = '<li>იტვირთება...</li>';
+
+  try {
+    const res = await fetch(`${DB_URL}.json`);
+    const data = await res.json();
+    if (!data) {
+      list.innerHTML = '<li>ჯერ არავის უთამაშია 😊</li>';
+      return;
+    }
+    const players = Object.values(data)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10);
+
+    list.innerHTML = players.map((p, i) =>
+      `<li><span>${i + 1}. ${p.name}</span><span>${p.score} ქულა</span></li>`
+    ).join('');
+  } catch (err) {
+    list.innerHTML = '<li>ვერ ჩაიტვირთა 😔</li>';
+  }
+}
+
+function closeLeaderboard() {
+  document.getElementById('lbModal').classList.remove('show');
+}
+
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsModal = document.getElementById('settingsModal');
+  const closeSettings = document.getElementById('closeSettings');
+  const soundToggle = document.getElementById('soundToggle');
+  const animToggle = document.getElementById('animToggle');
+  const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+  if (settingsBtn && settingsModal) {
+    soundToggle.checked = localStorage.getItem('game_sound') !== 'off';
+    animToggle.checked = localStorage.getItem('game_anim') !== 'off';
+
+    settingsBtn.addEventListener('click', () => settingsModal.style.display = 'flex');
+    closeSettings.addEventListener('click', () => settingsModal.style.display = 'none');
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) settingsModal.style.display = 'none';
+    });
+
+    soundToggle.addEventListener('change', () => {
+      localStorage.setItem('game_sound', soundToggle.checked ? 'on' : 'off');
+    });
+    animToggle.addEventListener('change', () => {
+      localStorage.setItem('game_anim', animToggle.checked ? 'on' : 'off');
+    });
+
+    resetStatsBtn.addEventListener('click', () => {
+      if (confirm('ნამდვილად გსურს ყველა ლოკალური ქულის და პარამეტრის გასუფთავება?')) {
+        localStorage.clear();
+        alert('ქულები გასუფთავდა!');
+        location.reload();
+      }
+    });
+  }
+</script>
+ </body>
+</body>
+</html>
